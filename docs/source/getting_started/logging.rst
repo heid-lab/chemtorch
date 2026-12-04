@@ -66,3 +66,29 @@ You can also group related runs together by setting :code:`group_name`:
 
    chemtorch +experiment=graph data_module.subsample=0.05 log=true group_name=my_experiment
 
+To make runs easier to filter in the W&B runs table, you can tag them with :code:`wandb_tags`.
+Pass a single tag directly, or several tags as a list:
+
+.. code-block:: chemtorch
+
+   chemtorch +experiment=graph data_module.subsample=0.05 log=true wandb_tags=benchmark
+   chemtorch +experiment=graph data_module.subsample=0.05 log=true 'wandb_tags=[benchmark,cgr]'
+
+Put quotes around list overrides: otherwise your shell may interpret the brackets (zsh, for example, fails with :code:`no matches found`).
+
+Log Training Time
+=================
+To log the wall-clock training time per epoch and in total, add the :code:`TrainingTimeCallback` to the trainer callbacks in your experiment config:
+
+.. code-block:: yaml
+
+   trainer:
+     callbacks:
+       - _target_: lightning.pytorch.callbacks.EarlyStopping
+         monitor: val_loss_epoch
+         min_delta: 0.01
+         patience: 30
+         mode: min
+       - _target_: chemtorch.utils.TrainingTimeCallback
+
+This logs :code:`train/time_epoch_sec`, :code:`train/time_epoch_mean_sec`, :code:`train/time_epoch_std_sec`, :code:`train/time_total_sec` and :code:`train/epochs_completed`, and adds them to the run summary in W&B.

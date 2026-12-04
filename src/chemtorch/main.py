@@ -84,11 +84,13 @@ def main(cfg: DictConfig):
     ##### INITIALIZE W&B (BASIC) ##########################################################
     # Initialize wandb first with basic project info, without the full config yet
     if cfg.log:
+        tags = cfg.get("wandb_tags", None)
         wandb.init(
             project=cfg.project_name,
             group=cfg.group_name,
             name=cfg.run_name,
-            # Don't pass config yet - we'll update it after computing dataset properties
+            tags=[tags] if isinstance(tags, str) else tags,
+            # config will be passed after computing dataset properties
         )
 
     ##### RUNTIME DATASET PROPERTIES #########################################
