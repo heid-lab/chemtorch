@@ -5,7 +5,7 @@ import torch.nn.functional as F
 import torch_geometric.nn as pyg_nn
 from torch_geometric.nn import MessagePassing
 from torch_geometric.nn.resolver import activation_resolver
-from torch_scatter import scatter
+from torch_geometric.utils import scatter
 
 class GatedGCNConv(MessagePassing):
     """
@@ -127,12 +127,12 @@ class GatedGCNConv(MessagePassing):
 
         sum_sigma_x = sigma_ij * Bx_j
         numerator_eta_xj = scatter(
-            sum_sigma_x, index, 0, None, dim_size, reduce="sum"
+            sum_sigma_x, index, dim=0, dim_size=dim_size, reduce="sum"
         )
 
         sum_sigma = sigma_ij
         denominator_eta_xj = scatter(
-            sum_sigma, index, 0, None, dim_size, reduce="sum"
+            sum_sigma, index, dim=0, dim_size=dim_size, reduce="sum"
         )
 
         out = numerator_eta_xj / (denominator_eta_xj + 1e-6)
