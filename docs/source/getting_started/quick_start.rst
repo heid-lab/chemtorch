@@ -21,15 +21,16 @@ To use ChemTorch as a library or run it with your own configs, install it from P
 ``pip`` installs a default PyTorch build if none is present.
 To use a specific CUDA version, first install PyTorch for your hardware following the `PyTorch installation guide <https://pytorch.org/get-started/locally/>`__, then install ChemTorch.
 
-The 3D models (e.g. ``dimereaction``, based on DimeNet) additionally need the compiled PyG extensions ``torch_cluster`` and ``torch_sparse``.
-Install them with the wheel index that matches your PyTorch and CUDA version, as described in the `PyG installation guide <https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html>`__:
+The 3D models (e.g. ``dimereaction``, based on DimeNet) additionally need the compiled PyG extensions ``pyg_lib``, ``torch_scatter`` and ``torch_sparse``.
+Install them from the wheel index that matches your PyTorch and CUDA version, as described in the `PyG installation guide <https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html>`__:
 
 .. code-block:: install
 
-    pip install torch_cluster torch_sparse -f https://data.pyg.org/whl/torch-${TORCH}+${CUDA}.html
+    pip install pyg_lib torch_scatter torch_sparse -f https://data.pyg.org/whl/torch-${TORCH}+${CUDA}.html
 
-where ``${TORCH}`` is your PyTorch version (e.g. ``2.8.0``) and ``${CUDA}`` is ``cpu`` or your CUDA version (e.g. ``cu128``).
-All other components work without them.
+where ``${TORCH}`` is your PyTorch version (e.g. ``2.12.0``) and ``${CUDA}`` is ``cpu`` or your CUDA version (e.g. ``cu128``).
+PyG no longer publishes ``torch_sparse`` wheels for PyTorch 2.13 and newer, so the 3D models currently require PyTorch 2.12 or older.
+All other components work without these extensions.
 
 To add your own experiment configs to an installed ChemTorch, see :ref:`config`.
 
