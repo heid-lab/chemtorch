@@ -1,6 +1,6 @@
 from typing import Any, Callable, List, Sequence, Tuple, Union
 
-from git import Optional
+from typing import Optional
 
 def one_hot_with_unknown(
     value: Any,
