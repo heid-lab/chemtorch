@@ -4,7 +4,6 @@ from torch.nn import functional as F
 
 
 # HierarchialAttentionNetwork
-# TODO: Add docstring
 class HAN(nn.Module):
     def __init__(
         self,

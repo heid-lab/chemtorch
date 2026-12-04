@@ -37,7 +37,7 @@ def make_mol(smi: str) -> Tuple[Chem.Mol, List[int]]:
 
     for i, part in enumerate(parts):
         mol = Chem.MolFromSmiles(part, params)
-        if mol is None:  # TODO: look into this
+        if mol is None:
             continue
         atom_origins.extend([i] * mol.GetNumAtoms())
         current_atom_idx += mol.GetNumAtoms()

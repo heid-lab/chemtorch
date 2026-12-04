@@ -117,13 +117,6 @@ def main(cfg: DictConfig):
     logging.debug(OmegaConf.to_yaml(cfg))
 
     ###### TRAINER ##########################################################
-    # TODO: Add profiler
-    # TODO: Consider fast_dev_run, overfit_batches, num_sanity_val_steps for testing and debugging
-    # TODO: Consider benchmark mode for benchmarking
-    # TODO: Consider deterministic mode for reproducibility
-    # TODO: Consider `SlurmCluster` class for building slurm scripts
-    # TODO: Consider `DistributedDataParallel` for distributed training NLP on large datasets
-    # TODO: Consider HyperOptArgumentParser for hyperparameter optimization
 
     # MPS is not fully supported yet and can cause issues with certain operations
     # https://lightning.ai/docs/pytorch/stable/accelerators/mps_basic.html
@@ -143,7 +136,6 @@ def main(cfg: DictConfig):
     model: torch.nn.Module = safe_instantiate(cfg.model)
     # print(model)
     # print(cfg.model)
-    # TODO: Use lightning for loading pretrained models and checkpoints
     total_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     # print(f"Total parameters: {total_params:,}")
     if cfg.log:
@@ -195,7 +187,6 @@ def main(cfg: DictConfig):
     # Create closures to encapsulate the prediction generation logic
     def get_preds_func(dataset_key: str) -> List[Any]:
         # dataset_key = cast(DatasetKey, dataset_key)
-        # TODO: make_dataloader should return a single dataloader
         dataloader = data_module.make_dataloader(dataset_key)
         preds = trainer.predict(routine, ckpt_path=ckpt_for_inference, dataloaders=dataloader)
         return preds if preds else []

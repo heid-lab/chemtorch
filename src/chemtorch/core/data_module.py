@@ -217,7 +217,6 @@ class DataModule(L.LightningDataModule):
             shuffle=(key == "train")
         )
     
-    # TODO: Remove (not needed if custom trainer is implemented that passes the dataloader name directly to the routine)
     def maybe_get_test_dataloader_idx_to_suffix(self) -> Dict[int, str] | None:
         """
         If multiple named test datasets are initialized by passing a dict with named
@@ -251,8 +250,6 @@ class DataModule(L.LightningDataModule):
         return idx_to_suffix
 
     ########## Lightning DataModule Methods ##############################################
-    # TODO: Optionally, add `prepare_data()` to preprocess datasets and save preprocesssed data to disc.
-    # TODO: Optionally, move dataset initialization to `setup()` method to allow for lazy loading.
     def train_dataloader(self):
         return self.make_dataloader("train")
 
