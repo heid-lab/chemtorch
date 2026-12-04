@@ -116,7 +116,7 @@ ChemTorch provides several splitters for different use cases:
      - Splits by explicit row indices (requires a ``.pkl`` file mapping split names to indices).
      - Pre-computed or custom splits.
 
-For a complete list of available options and parameters, see ``conf/data_module/data_pipeline/data_splitter/``.
+For a complete list of available options and parameters, see ``src/chemtorch/conf/data_module/data_pipeline/data_splitter/``.
 
 Complete Example
 ----------------
@@ -148,10 +148,10 @@ Defining Config Defaults
 ========================
 
 Instead of specifying the full data pipeline inline every time, create reusable config files
-for each dataset under ``conf/data_module/data_pipeline/``. This lets you swap data pipelines
+for each dataset under ``src/chemtorch/conf/data_module/data_pipeline/``. This lets you swap data pipelines
 from the CLI without touching your experiment config.
 
-For example, create ``conf/data_module/data_pipeline/my_dataset.yaml``:
+For example, create ``src/chemtorch/conf/data_module/data_pipeline/my_dataset.yaml``:
 
 .. code-block:: yaml
 
@@ -186,7 +186,7 @@ Or swap data pipelines from the CLI:
     chemtorch experiment=my_experiment data_module.data_pipeline=my_dataset
     chemtorch experiment=my_experiment data_module.data_pipeline=other_dataset
 
-See ``conf/data_module/data_pipeline/`` for examples like ``rdb7_fwd.yaml``, ``rgd1.yaml``, etc.
+See ``src/chemtorch/conf/data_module/data_pipeline/`` for examples like ``rdb7_fwd.yaml``, ``rgd1.yaml``, etc.
 
 Customizing the Data Pipeline
 =============================
@@ -254,5 +254,5 @@ Below is a minimal patch you can apply on top of your training config:
 You'll also need to configure the data pipeline to point to your unlabeled data
 (see the sections above for data source, column mapper, and data splitter configuration).
 
-For a complete example, see ``conf/experiment/opi_tutorial/inference.yaml``
-and ``conf/experiment/opi_tutorial/training.yaml`` for the corresponding training config.
+For a complete example, see ``src/chemtorch/conf/experiment/opi_tutorial/inference.yaml``
+and ``src/chemtorch/conf/experiment/opi_tutorial/training.yaml`` for the corresponding training config.

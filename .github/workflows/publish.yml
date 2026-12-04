@@ -1,0 +1,117 @@
+name: publish
+
+# Build the sdist and wheel, test the installed wheel, then publish it.
+# - pull_request: build and test only (catches packaging mistakes before a release)
+# - workflow_dispatch (manual run): build, test, publish to TestPyPI
+# - release published: build, test, publish to PyPI
+# Uploads use trusted publishing (OIDC), so no API token is stored in the repo.
+on:
+  pull_request: {}
+  workflow_dispatch: {}
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v6
+
+    - name: Check that the release tag matches the package version
+      if: github.event_name == 'release'
+      run: |
+        version="$(uv version --short)"
+        if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+          echo "::error ::Release tag ${GITHUB_REF_NAME} does not match package version ${version} in pyproject.toml"
+          exit 1
+        fi
+
+    - name: Build sdist and wheel
+      run: uv build
+
+    - name: Check metadata and README rendering
+      run: uvx twine check --strict dist/*
+
+    - name: Store the distributions
+      uses: actions/upload-artifact@v4
+      with:
+        name: dist
+        path: dist/
+
+  test-wheel:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+    # The checkout only provides the test file. The tests run against the
+    # installed wheel, from a directory outside the checkout.
+    - uses: actions/checkout@v4
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v6
+
+    - name: Download the distributions
+      uses: actions/download-artifact@v4
+      with:
+        name: dist
+        path: dist/
+
+    - name: Install the wheel into a clean environment
+      run: |
+        uv venv --python 3.10 "${RUNNER_TEMP}/venv"
+        source "${RUNNER_TEMP}/venv/bin/activate"
+        uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+        uv pip install dist/*.whl pytest
+
+    - name: Test the installed package outside the repository
+      working-directory: ${{ runner.temp }}
+      run: |
+        source venv/bin/activate
+        python -c "import chemtorch; print('chemtorch', chemtorch.__version__, 'from', chemtorch.__file__)"
+        python -m pytest "${GITHUB_WORKSPACE}/test/test_chemtorch/test_cli_config_resolution.py" -m integration -p no:cacheprovider
+
+  publish-testpypi:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test-wheel
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/chemtorch
+    permissions:
+      id-token: write  # for trusted publishing
+    steps:
+    - name: Download the distributions
+      uses: actions/download-artifact@v4
+      with:
+        name: dist
+        path: dist/
+
+    - name: Publish to TestPyPI
+      uses: pypa/gh-action-pypi-publish@release/v1
+      with:
+        repository-url: https://test.pypi.org/legacy/
+        skip-existing: true  # a version can only be uploaded once
+
+  publish-pypi:
+    if: github.event_name == 'release'
+    needs: test-wheel
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/chemtorch
+    permissions:
+      id-token: write  # for trusted publishing
+    steps:
+    - name: Download the distributions
+      uses: actions/download-artifact@v4
+      with:
+        name: dist
+        path: dist/
+
+    - name: Publish to PyPI
+      uses: pypa/gh-action-pypi-publish@release/v1

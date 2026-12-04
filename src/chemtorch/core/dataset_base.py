@@ -12,11 +12,6 @@ from chemtorch.utils import enforce_base_init
 from chemtorch.utils.types import AugmentationType, DatasetKey
 
 
-# TODO: Centralize logging
-# TODO: Consider saving the precomputed data objects to disk to 
-# save preprocessing time for repeated runs with the same dataset.
-# Note: Update precompute_time property to return 0 or time taken
-# to load from disk.
 T = TypeVar("T")
 R = TypeVar("R", bound=AbstractRepresentation)
 

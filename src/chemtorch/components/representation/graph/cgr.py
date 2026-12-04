@@ -21,7 +21,6 @@ from chemtorch.utils.atom_mapping import (
     map_reac_to_prod,
 )
 
-# TODO: remove **kwargs once all featurizers are passed explicitly
 class CGR(AbstractRepresentation[Data]):
     """
     Stateless class for constructing Condensed Graph of Reaction (CGR) representations.

@@ -1,4 +1,5 @@
 import builtins
+from functools import partial
 from typing import Any, Callable, Dict, List, Optional, Union, TypeGuard, cast
 import lightning as L
 import pandas as pd
@@ -13,6 +14,7 @@ from chemtorch.core.dataset_base import DatasetBase
 from chemtorch.core.property_system import DatasetProperty
 from chemtorch.components.representation.abstract_representation import AbstractRepresentation
 from chemtorch.components.transform.abstract_transform import AbstractTransform
+from chemtorch.utils.test_collections import normalize_named_test_collection
 from chemtorch.utils.types import AugmentationType, DataLoaderFactoryProtocol, DataSplit, DatasetKey, TransformType
 
 
@@ -141,21 +143,11 @@ class DataModule(L.LightningDataModule):
             self.train_dataset = create_dataset("train", data.train, subsample_dict.get("train"), transform_dict.get("train"), augmentation_list)
             self.val_dataset = create_dataset("val", data.val, subsample_dict.get("val"), transform_dict.get("val"))
 
-            # Handle test datasets - flatten them as individual properties
-            test_transforms = transform_dict.get("test")
-            if isinstance(test_transforms, list):
-                # Create multiple test datasets with different transforms
-                self.test_dataset = create_dataset("test", data.test, subsample_dict.get("test"))  # Default without transform
-                for i, transform in enumerate(test_transforms):
-                    setattr(self, f"test_{i+1}_dataset", create_dataset(f"test_{i+1}", data.test, subsample_dict.get("test"), transform=transform))
-            elif isinstance(test_transforms, dict):
-                # Create named test datasets
-                self.test_dataset = create_dataset("test", data.test, subsample_dict.get("test"))  # Default without transform
-                for name, transform in test_transforms.items():
-                    setattr(self, f"test_{name}_dataset", create_dataset(f"test/{name}", data.test, subsample_dict.get("test"), transform=transform))
-            else:
-                # Single test transform or None -> single test dataset 
-                self.test_dataset = create_dataset("test", data.test, subsample_dict.get("test"), test_transforms)
+            self._register_test_datasets(
+                test_data=data.test,
+                test_transforms=transform_dict.get("test"),
+                datasets_factory=partial(create_dataset, subsample=subsample_dict.get("test")),
+            )
 
         elif isinstance(data, pd.DataFrame):
             self.predict_dataset = create_dataset("predict", data, subsample_dict.get("predict"), transform_dict.get("predict"))
@@ -225,7 +217,6 @@ class DataModule(L.LightningDataModule):
             shuffle=(key == "train")
         )
     
-    # TODO: Remove (not needed if custom trainer is implemented that passes the dataloader name directly to the routine)
     def maybe_get_test_dataloader_idx_to_suffix(self) -> Dict[int, str] | None:
         """
         If multiple named test datasets are initialized by passing a dict with named
@@ -259,8 +250,6 @@ class DataModule(L.LightningDataModule):
         return idx_to_suffix
 
     ########## Lightning DataModule Methods ##############################################
-    # TODO: Optionally, add `prepare_data()` to preprocess datasets and save preprocesssed data to disc.
-    # TODO: Optionally, move dataset initialization to `setup()` method to allow for lazy loading.
     def train_dataloader(self):
         return self.make_dataloader("train")
 
@@ -311,3 +300,66 @@ class DataModule(L.LightningDataModule):
                 self.dataloader_factory(dataset=self.get_dataset(cast(DatasetKey, name)), shuffle=False)
                 for name in sorted_names
             ]
+
+    def _register_test_datasets(
+        self,
+        *,
+        test_data: pd.DataFrame | dict[str, pd.DataFrame],
+        test_transforms: Optional[Any],
+        datasets_factory: Callable[..., DatasetBase],
+    ) -> None:
+        """
+        Register the primary test dataset and any additional named test variants.
+
+        This is the normalization point for two different sources of extra test
+        sets: the data source can provide multiple named test dataframes, and
+        `transform["test"]` can generate additional variants from the base
+        `test` dataframe.
+
+        Both cases are converted into dataset attributes following the existing
+        convention:
+        - `test_dataset` for the primary test set
+        - `test_<suffix>_dataset` for additional test variants
+        """
+        def register_test_dataset(dataset_key: str, dataframe: pd.DataFrame, transform: Optional[Any] = None) -> None:
+            """Create and attach a test dataset under the conventional attribute name."""
+            attr_name = "test_dataset" if dataset_key == "test" else f"{dataset_key}_dataset"
+            setattr(
+                self,
+                attr_name,
+                datasets_factory(dataset_key, dataframe, transform=transform),
+            )
+
+        def normalize_dataset_key(name: str) -> str:
+            """Ensure all non-primary test variants use the `test_<suffix>` prefix."""
+            return name if name.startswith("test") else f"test_{name}"
+
+        named_tests = normalize_named_test_collection(test_data)
+        base_test_df = named_tests["test"]
+
+        if isinstance(test_transforms, (list, dict)):
+            for dataset_key, dataframe in named_tests.items():
+                normalized_key = "test" if dataset_key == "test" else normalize_dataset_key(dataset_key)
+                register_test_dataset(normalized_key, dataframe)
+
+            transform_items = (
+                enumerate(test_transforms, start=1)
+                if isinstance(test_transforms, list)
+                else test_transforms.items()
+            )
+            for transform_name, transform in transform_items:
+                dataset_key = (
+                    f"test_{transform_name}"
+                    if isinstance(test_transforms, list)
+                    else normalize_dataset_key(transform_name)
+                )
+                if hasattr(self, f"{dataset_key}_dataset"):
+                    raise ValueError(f"Duplicate test dataset key generated: {dataset_key}")
+                register_test_dataset(dataset_key, base_test_df, transform=transform)
+        else:
+            for dataset_key, dataframe in named_tests.items():
+                register_test_dataset(
+                    "test" if dataset_key == "test" else normalize_dataset_key(dataset_key),
+                    dataframe,
+                    transform=test_transforms,
+                )

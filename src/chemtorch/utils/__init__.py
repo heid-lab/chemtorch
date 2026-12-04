@@ -7,6 +7,7 @@ from .atom_mapping import (
 )
 from .hydra import order_config_by_signature
 from .callable_compose import CallableCompose
+from .callbacks import TrainingTimeCallback
 from .decorators.enforce_base_init import enforce_base_init
 from .reaction_utils import (
     bondtypes,
@@ -45,6 +46,7 @@ __all__ = [
     "PropertySource",
     "RoutineFactoryProtocol",
     "Standardizer",
+    "TrainingTimeCallback",
     "TransformType",
     "bondtypes",
     "enforce_base_init",
