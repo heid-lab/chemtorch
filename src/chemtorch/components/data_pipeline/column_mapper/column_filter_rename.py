@@ -10,6 +10,7 @@ except ImportError:
 
 from chemtorch.components.data_pipeline.column_mapper.abstract_column_mapper import AbstractColumnMapper
 from chemtorch.utils import DataSplit
+from chemtorch.utils.test_collections import map_named_test_collection
 
 
 class ColumnFilterAndRename(AbstractColumnMapper):
@@ -65,7 +66,11 @@ class ColumnFilterAndRename(AbstractColumnMapper):
         if isinstance(data, pd.DataFrame):
             return self._parse_dataframe(data)
         elif isinstance(data, DataSplit):
-            return DataSplit(*map(self._parse_dataframe, data))
+            return DataSplit(
+                train=self._parse_dataframe(data.train),
+                val=self._parse_dataframe(data.val),
+                test=map_named_test_collection(data.test, self._parse_dataframe),
+            )
         else:
             raise TypeError(
                 "Input must be a pandas DataFrame or a DataSplit object containing DataFrames"
