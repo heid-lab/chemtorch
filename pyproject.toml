@@ -5,7 +5,7 @@ build-backend = "uv_build"
 [project]
 name = "chemtorch"
 version = "0.5.0"
-description = "Deep learning of chemical reactions"
+description = "A modular research framework for deep learning of chemical reactions"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

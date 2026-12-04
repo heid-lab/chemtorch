@@ -1,22 +1,18 @@
 <div align="center">
 
 <picture>
-	<source media="(prefers-color-scheme: dark)" srcset="docs/source/_static/chemtorch_logo_dark.svg">
-	<source media="(prefers-color-scheme: light)" srcset="docs/source/_static/chemtorch_logo_light.svg">
-	<img alt="ChemTorch logo" src="docs/source/_static/chemtorch_logo_light.svg" width="360" />
+	<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/heid-lab/chemtorch/main/docs/source/_static/chemtorch_logo_dark.svg">
+	<source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/heid-lab/chemtorch/main/docs/source/_static/chemtorch_logo_light.svg">
+	<img alt="ChemTorch logo" src="https://raw.githubusercontent.com/heid-lab/chemtorch/main/docs/source/_static/chemtorch_logo_light.svg" width="360" />
 </picture>
 
-<h3>A Modular Deep Learning for Reactive Chemistry</h3>
+<h3>A Modular Deep Learning Framework for Reactive Chemistry</h3>
 
 [![tests](https://github.com/heid-lab/chemtorch/actions/workflows/pytest.yml/badge.svg)](https://github.com/heid-lab/chemtorch/actions)
 [![Docs](https://img.shields.io/badge/docs-online-brightgreen.svg)](https://heid-lab.github.io/chemtorch)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/heid-lab/chemtorch/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/dynamic/toml?url=https://raw.githubusercontent.com/heid-lab/chemtorch/main/pyproject.toml&query=$.project.requires-python&label=python&color=blue)](#)
-<!-- 
-When chemtorch is on PyPI uncomment this ^^
 [![PyPI version](https://img.shields.io/pypi/v/chemtorch.svg)](https://pypi.org/project/chemtorch)
-[![Python versions](https://img.shields.io/pypi/pyversions/chemtorch.svg)](https://pypi.org/project/chemtorch)
-[![Downloads](https://img.shields.io/github/downloads/heid-lab/chemtorch/total.svg)](https://github.com/heid-lab/chemtorch/releases) -->
 
 [Quick Start](#quick-start) |
 [Documentation](https://heid-lab.github.io/chemtorch) |
@@ -62,7 +58,7 @@ To detect breaking changes early and safeguard your workflows:
 
 ## 🤝 Contributing
 We welcome contributions.
-Please read the [contribution guide](CONTRIBUTING.md) before opening issues or PRs.
+Please read the [contribution guide](https://github.com/heid-lab/chemtorch/blob/main/CONTRIBUTING.md) before opening issues or PRs.
 
 <a id="citation"></a>
 
@@ -80,7 +76,7 @@ If you use this code in your research, please cite the following paper:
 ```
 
 ## 📋 License
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [MIT License](https://github.com/heid-lab/chemtorch/blob/main/LICENSE).
 
 ## Thanks & inspiration
 
