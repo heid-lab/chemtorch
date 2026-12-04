@@ -9,7 +9,7 @@ from pathlib import Path
 
 # Project paths
 PROJECT_ROOT = Path(__file__).parent.parent.parent.parent.resolve()
-CONFIG_ROOT = PROJECT_ROOT / "conf"
+CONFIG_ROOT = PROJECT_ROOT / "src" / "chemtorch" / "conf"
 TEST_DIR = Path(__file__).parent.parent
 
 # Test timeouts (in seconds)

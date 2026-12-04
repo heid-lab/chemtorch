@@ -46,11 +46,11 @@ You can change the project name via the :code:`project_name` option:
    chemtorch +experiment=graph data_module.subsample=0.05 log=true project_name=my_project
 
 To avoid having to specify :code:`project_name` every time, you can override the default project name
-in :code:`conf/base.yaml` to your desired project name:
+in :code:`src/chemtorch/conf/base.yaml` to your desired project name:
 
 .. code-block:: yaml
 
-   # conf/base.yaml
+   # src/chemtorch/conf/base.yaml
    project_name: my_project
 
 By default, the runs will have arbitrary names.

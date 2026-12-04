@@ -9,7 +9,34 @@ This page will help you install ChemTorch and run your first experiment.
 Installation
 ============
 
-First clone this repo and navigate to it:
+Install from PyPI
+-----------------
+
+To use ChemTorch as a library or run it with your own configs, install it from PyPI:
+
+.. code-block:: install
+
+    pip install chemtorch
+
+``pip`` installs a default PyTorch build if none is present.
+To use a specific CUDA version, first install PyTorch for your hardware following the `PyTorch installation guide <https://pytorch.org/get-started/locally/>`__, then install ChemTorch.
+
+The 3D models (e.g. ``dimereaction``, based on DimeNet) additionally need the compiled PyG extensions ``torch_cluster`` and ``torch_sparse``.
+Install them with the wheel index that matches your PyTorch and CUDA version, as described in the `PyG installation guide <https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html>`__:
+
+.. code-block:: install
+
+    pip install torch_cluster torch_sparse -f https://data.pyg.org/whl/torch-${TORCH}+${CUDA}.html
+
+where ``${TORCH}`` is your PyTorch version (e.g. ``2.8.0``) and ``${CUDA}`` is ``cpu`` or your CUDA version (e.g. ``cu128``).
+All other components work without them.
+
+To add your own experiment configs to an installed ChemTorch, see :ref:`config`.
+
+Install from Source
+-------------------
+
+To reproduce the experiments from the paper or to develop ChemTorch, clone this repo and navigate to it:
 
 .. code-block:: install
 
@@ -113,7 +140,7 @@ Append optional groups to the ``uv sync`` command when you need tooling for docu
 
 PyG Installation
 ----------------
-ChemTorch relies on PyTorch Geometric (PyG) and its companion wheels for graph learning.
+ChemTorch relies on PyTorch Geometric (PyG) for graph learning. The compiled PyG extensions (companion wheels) are only required for the 3D models; all other components work without them.
 The installation script ``scripts/install_pyg_deps.py`` inspects the installed PyTorch distribution, prints the matching PyG install command, and executes it when you pass ``--run`` (or ``-y``).
 Rerun it after every ``uv sync`` so your PyG wheels stay aligned.
 

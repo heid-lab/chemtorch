@@ -99,7 +99,7 @@ Fields
     .. code-block:: chemtorch
 
        chemtorch \
-         --config-dir conf/saved_configs/my_models \
+         --config-dir saved_configs/my_models \
          --config-name my_model
 
 - ``path``: directory containing config files (relative to project root)
@@ -123,7 +123,7 @@ Example (saved configs)
      chemtorch_benchmark:
        enabled: true
        invocation_mode: config_name
-       path: conf/saved_configs/chemtorch_benchmark/optimal_model_configs
+       path: saved_configs/chemtorch_benchmark/optimal_model_configs
        test_cases:
          - init
          - baseline
@@ -155,7 +155,7 @@ To ensure saved configs remain reproducible, create a fixtures directory with a 
 .. code-block:: chemtorch
 
    chemtorch \
-     --config-dir conf/saved_configs/my_models \
+     --config-dir saved_configs/my_models \
      --config-name my_model \
      ++data_module.subsample=0.01 \
      ++save_predictions_for=test \
@@ -192,7 +192,7 @@ Record the final ``val_loss_epoch`` from the CLI output (e.g., ``1.25``).
      my_models:
        enabled: true
        invocation_mode: config_name
-       path: conf/saved_configs/my_models
+       path: saved_configs/my_models
        test_cases:
          - init
          - baseline
@@ -226,7 +226,7 @@ To validate over 3 epochs, generate reference predictions and values for epoch 3
 .. code-block:: bash
 
    chemtorch \
-     --config-path conf/saved_configs/my_models \
+     --config-path saved_configs/my_models \
      --config-name my_model \
      ++data_module.subsample=0.01 \
      ++save_predictions_for=test \

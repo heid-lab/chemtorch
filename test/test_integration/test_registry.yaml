@@ -4,7 +4,7 @@ test_sets:
   # Our default benchmark suite. Users can disable this.
   chemtorch_benchmark:
     enabled: true
-    path: "conf/saved_configs/chemtorch_benchmark/optimal_model_configs"
+    path: "saved_configs/chemtorch_benchmark/optimal_model_configs"
     invocation_mode: "config_name"
     test_cases: ["init", "baseline", "extended"]
     fixtures_path: "test/test_integration/fixtures/chemtorch_benchmark"
@@ -12,7 +12,7 @@ test_sets:
       
   experiment_configs:
     enabled: true
-    path: "conf/experiment"
+    path: "src/chemtorch/conf/experiment"
     invocation_mode: "experiment"
     test_cases: ["init", "smoke"]  # Available: init, smoke, baseline, extended
     skip_configs:

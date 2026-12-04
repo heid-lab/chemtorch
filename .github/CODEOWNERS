@@ -5,7 +5,8 @@
 src/chemtorch/ @heid-lab/chemtorch-maintainers
 
 # Configuration schemas and experiment presets
-conf/ @heid-lab/chemtorch-maintainers
+src/chemtorch/conf/ @heid-lab/chemtorch-maintainers
+saved_configs/ @heid-lab/chemtorch-maintainers
 
 # Documentation
 docs/source/ @heid-lab/chemtorch-maintainers
