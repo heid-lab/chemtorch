@@ -488,7 +488,7 @@ pytest<span class="w"> </span>test/test_integration/test_integration.py::test_ba
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">config_name</span></code>: for saved configs which are invoked like</p>
 <div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="ne">chemtorch</span><span class="w"> </span>\
-<span class="w">  </span>--config-dir<span class="w"> </span>conf/saved_configs/my_models<span class="w"> </span>\
+<span class="w">  </span>--config-dir<span class="w"> </span>saved_configs/my_models<span class="w"> </span>\
 <span class="w">  </span>--config-name<span class="w"> </span>my_model
 </pre></div>
 </div>
@@ -519,7 +519,7 @@ pytest<span class="w"> </span>test/test_integration/test_integration.py::test_ba
 <span class="w">  </span><span class="nt">chemtorch_benchmark</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">invocation_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">config_name</span>
-<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">conf/saved_configs/chemtorch_benchmark/optimal_model_configs</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">saved_configs/chemtorch_benchmark/optimal_model_configs</span>
 <span class="w">    </span><span class="nt">test_cases</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">init</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">baseline</span>
@@ -549,7 +549,7 @@ pytest<span class="w"> </span>test/test_integration/test_integration.py::test_ba
 <section id="generate-reference-predictions">
 <h3>2) Generate reference predictions<a class="headerlink" href="#generate-reference-predictions" title="Link to this heading">#</a></h3>
 <div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="ne">chemtorch</span><span class="w"> </span>\
-<span class="w">  </span>--config-dir<span class="w"> </span>conf/saved_configs/my_models<span class="w"> </span>\
+<span class="w">  </span>--config-dir<span class="w"> </span>saved_configs/my_models<span class="w"> </span>\
 <span class="w">  </span>--config-name<span class="w"> </span>my_model<span class="w"> </span>\
 <span class="w">  </span><span class="gi">++data_module.subsample</span><span class="o">=</span>0.01<span class="w"> </span>\
 <span class="w">  </span><span class="gi">++save_predictions_for</span><span class="o">=</span>test<span class="w"> </span>\
@@ -583,7 +583,7 @@ pytest<span class="w"> </span>test/test_integration/test_integration.py::test_ba
 <span class="w">  </span><span class="nt">my_models</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">    </span><span class="nt">invocation_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">config_name</span>
-<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">conf/saved_configs/my_models</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">saved_configs/my_models</span>
 <span class="w">    </span><span class="nt">test_cases</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">init</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">baseline</span>
@@ -614,7 +614,7 @@ pytest<span class="w"> </span>test/test_integration/test_integration.py::test_ba
 <h2>Extended Tests (3 Epochs)<a class="headerlink" href="#extended-tests-3-epochs" title="Link to this heading">#</a></h2>
 <p>To validate over 3 epochs, generate reference predictions and values for epoch 3 and enable the <code class="docutils literal notranslate"><span class="pre">extended</span></code> test case.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>chemtorch<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--config-path<span class="w"> </span>conf/saved_configs/my_models<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--config-path<span class="w"> </span>saved_configs/my_models<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--config-name<span class="w"> </span>my_model<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>++data_module.subsample<span class="o">=</span><span class="m">0</span>.01<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>++save_predictions_for<span class="o">=</span><span class="nb">test</span><span class="w"> </span><span class="se">\</span>

@@ -25,11 +25,11 @@ To follow along with your own experiment, you should already have:
 Step 1 -- Set up optimal configs
 ===============================
 Starting from the prerequisites above, pick the best-performing sweep run and turn it into a reusable "reference" config.
-For example, we saved the optimal model configs used in the chemtorch paper to ``conf/saved_configs/chemtorch_benchmark/optimal_model_configs``:
+For example, we saved the optimal model configs used in the chemtorch paper to ``saved_configs/chemtorch_benchmark/optimal_model_configs``:
 
 .. code-block:: text
 
-	conf/saved_configs/chemtorch_benchmark/
+	saved_configs/chemtorch_benchmark/
 	└── optimal_model_configs/
 	    ├── atom_han.yaml
 	    ├── cgr_dmpnn.yaml
@@ -52,9 +52,9 @@ First, configure the script via the constants at the top of
    * - Field
      - Description
    * - ``SOURCE_MODEL_CONFIG_DIR``
-     - Folder containing the per-model source configs (for example ``conf/saved_configs/chemtorch_benchmark/optimal_model_configs``).
+     - Folder containing the per-model source configs (for example ``saved_configs/chemtorch_benchmark/optimal_model_configs``).
    * - ``OOD_CONFIG_OUTPUT_DIR``
-     - Destination directory where the split configs will be written (for example ``conf/saved_configs/chemtorch_benchmark/ood_benchmark``).
+     - Destination directory where the split configs will be written (for example ``saved_configs/chemtorch_benchmark/ood_benchmark``).
    * - ``PREDICTION_BASE`` / ``CHECKPOINT_BASE``
      - Base paths used for predictions and checkpoint directories when new configs are generated.
    * - ``SAVE_PREDICTIONS_FOR``
@@ -92,7 +92,7 @@ For example, to create configs for two models and three splits:
 
 
 This command writes YAML files to
-``conf/saved_configs/chemtorch_benchmark/ood_benchmark/<model>/<split>.yaml``.
+``saved_configs/chemtorch_benchmark/ood_benchmark/<model>/<split>.yaml``.
 Pass ``--dry-run`` first if you want to see what would be created without touching the filesystem.
 
 Script reference
@@ -107,7 +107,7 @@ the built-in help of the generator script:
 Choosing OOD splits (RDB7 example)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 To reproduce the OOD benchmark on RDB7 from the ChemTorch paper, refer to the
-config files in ``conf/saved_configs/chemtorch_benchmark/ood_benchmark`` for the
+config files in ``saved_configs/chemtorch_benchmark/ood_benchmark`` for the
 specific splitter settings used.
 
 For descriptions and parameters of all available splitters, see :ref:`custom-dataset`
@@ -115,7 +115,7 @@ For descriptions and parameters of all available splitters, see :ref:`custom-dat
 
 .. note::
    New data splitters may have been added since the paper was published.
-   Check ``conf/data_module/data_pipeline/data_splitter/`` and the corresponding
+   Check ``src/chemtorch/conf/data_module/data_pipeline/data_splitter/`` and the corresponding
    Python implementations in ``src/chemtorch/components/data_pipeline/data_splitter/``
    for the current, complete list and configuration options.
 
@@ -127,7 +127,7 @@ Each YAML file under ``ood_benchmark/<model>/`` is runnable on its own. Use ``-c
 .. code-block:: chemtorch
 
 	chemtorch -m \
-		 -cd=conf/saved_configs/chemtorch_benchmark/ood_benchmark/cgr_dmpnn \
+		 -cd=saved_configs/chemtorch_benchmark/ood_benchmark/cgr_dmpnn \
 		 -cn=random_split \
 		 seed=0,1,2,3,4,5,6,7,8,9 \
 		 log=true
@@ -172,9 +172,9 @@ RDB7? Or do you want to try out a custom data splitter?
 
 Adding a new baseline:
 ^^^^^^^^^^^^^^^^^^^^^^
-Tune the hyperparameter of your model with the same settings as for the other models of the benchmark (see ``sweep/rdb7_fwd``), add the optimal config to ``conf/saved_configs/chemtorch_benchmark/optimal_model_configs``, and run the OOD benchmark with the same settings as in the ChemTorch paper!
+Tune the hyperparameter of your model with the same settings as for the other models of the benchmark (see ``sweep/rdb7_fwd``), add the optimal config to ``saved_configs/chemtorch_benchmark/optimal_model_configs``, and run the OOD benchmark with the same settings as in the ChemTorch paper!
 
 Adding a new splitter
 ^^^^^^^^^^^^^^^^^^^^^
-Add a new entry to ``SPLIT_SPECS`` inside ``scripts/generate_data_split_configs.py`` (set ``file_name``, ``prefix``, and ``splitter`` fields), use the generator to create matching YAML files, and retrain all models in ``conf/saved_configs/chemtorch_benchmark/optimal_model_configs`` with the same settings as in the ChemTorch paper!
+Add a new entry to ``SPLIT_SPECS`` inside ``scripts/generate_data_split_configs.py`` (set ``file_name``, ``prefix``, and ``splitter`` fields), use the generator to create matching YAML files, and retrain all models in ``saved_configs/chemtorch_benchmark/optimal_model_configs`` with the same settings as in the ChemTorch paper!
 

@@ -388,7 +388,7 @@ document.write(`
 In this tutorial you will learn how to create your own experiment config step by step.</p>
 <section id="what-is-an-experiment-config">
 <h2>What is an Experiment Config?<a class="headerlink" href="#what-is-an-experiment-config" title="Link to this heading">#</a></h2>
-<p>An experiment config is a YAML file in <code class="docutils literal notranslate"><span class="pre">conf/experiment/</span></code> that brings together all the pieces of your ML pipeline:</p>
+<p>An experiment config is a YAML file in <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/experiment/</span></code> that brings together all the pieces of your ML pipeline:</p>
 <ul class="simple">
 <li><p>Which dataset to use</p></li>
 <li><p>How to represent the data (fingerprints, graphs, tokens, etc.)</p></li>
@@ -408,11 +408,11 @@ In this tutorial you will learn how to create your own experiment config step by
 <h2>Creating Your First Experiment Config<a class="headerlink" href="#creating-your-first-experiment-config" title="Link to this heading">#</a></h2>
 <p>Let’s create a simple experiment that trains a multi-layer perceptron (MLP) on molecular fingerprints.
 This is a straightforward setup without complex dependencies, perfect for learning the basics.
-For reference, the final config is provided at <code class="docutils literal notranslate"><span class="pre">conf/experiment/example/fingerprint.yaml</span></code>.</p>
+For reference, the final config is provided at <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/experiment/example/fingerprint.yaml</span></code>.</p>
 <section id="step-1-create-the-config-file">
 <h3>Step 1: Create the Config File<a class="headerlink" href="#step-1-create-the-config-file" title="Link to this heading">#</a></h3>
-<p>Create a new file <code class="docutils literal notranslate"><span class="pre">conf/experiment/my_fingerprint_experiment.yaml</span></code>:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>conf/
+<p>Create a new file <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/experiment/my_fingerprint_experiment.yaml</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>src/chemtorch/conf/
 ├── ...
 ├── experiment/
 │   ├── ...
@@ -455,7 +455,7 @@ Each line picks a specific configuration from a config group:</p>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">/</span></code> prefix tells Hydra to look in the root <code class="docutils literal notranslate"><span class="pre">conf/</span></code> directory.
+<p>The <code class="docutils literal notranslate"><span class="pre">/</span></code> prefix tells Hydra to look in the root <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/</span></code> directory.
 See <a class="reference internal" href="overview.html#overview"><span class="std std-ref">ChemTorch Overview</span></a> for all available components.</p>
 </div>
 </section>

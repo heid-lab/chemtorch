@@ -26,7 +26,7 @@ For example:
 
     .. code-block:: yaml
 
-        # conf/model/gnn.yaml
+        # src/chemtorch/conf/model/gnn.yaml
         _target_: chemtorch.components.model.GNNModel
         encoder:
             _target_: chemtorch.components.model.NodeEncoder
@@ -44,7 +44,7 @@ Instead of hardcoding the input dimension we can declare the :py:class:`~chemtor
 
 .. code-block:: yaml
 
-    # conf/experiment/my_experiment.yaml
+    # src/chemtorch/conf/experiment/my_experiment.yaml
     props:
       num_node_features:
         _target_: chemtorch.core.property_system.NumNodeFeatures
@@ -102,14 +102,14 @@ Once you configure your runtime properties, you can use the ``name`` to interpol
 
 .. code-block:: yaml
 
-    # conf/model/gnn.yaml
+    # src/chemtorch/conf/model/gnn.yaml
     _target_: chemtorch.components.model.GNNModel
     encoder:
       _target_: chemtorch.components.model.NodeEncoder
       input_dim: ${num_node_features}  # Automatically computed!
     hidden_dim: 128
 
-    # conf/routine/regression.yaml
+    # src/chemtorch/conf/routine/regression.yaml
     _target_: chemtorch.core.routine.RegressionRoutine
     target_mean: ${train_label_mean}
     target_std: ${train_label_std}
@@ -121,11 +121,11 @@ Reusing Existing Properties
 ChemTorch already includes a series of useful properties.
 For a complete list of available built-in properties, see :py:mod:`chemtorch.core.property_system`.
 
-Each built-in property comes with a default config at ``conf/props`` so that you can just include them in the defaults list of your experiment config:
+Each built-in property comes with a default config at ``src/chemtorch/conf/props`` so that you can just include them in the defaults list of your experiment config:
 
 .. code-block:: yaml
 
-    # conf/experiment/my_experiment.yaml
+    # src/chemtorch/conf/experiment/my_experiment.yaml
     defaults:
       - /props/num_node_features@props.num_node_features
       - /props/num_edge_features@props.num_edge_features
@@ -133,7 +133,7 @@ Each built-in property comes with a default config at ``conf/props`` so that you
       - /props/label_std@props.label_std
 
 This declares four properties to be computed.
-Each points to a config file in ``conf/props/``.
+Each points to a config file in ``src/chemtorch/conf/props/``.
 
 .. note::
   The defaults list syntax is a bit special here because we include configs that do not sit directly under the base config. Use the absolute path from the config root to the file, followed by the target node where it should be placed: ``/path/to/config@place.to.go``.
@@ -146,7 +146,7 @@ To create a custom property, subclass :py:class:`~chemtorch.core.property_system
 The method takes in an instance of :py:class:`~chemtorch.core.dataset_base.DatasetBase` corresponding to the partition selected as ``source``.
 Tip: For properties that depend on a single sample's representation (e.g., feature vector length), access the first item: ``first_item = dataset[0]`` and extract the data object from tuples as needed.
 
-Once you've implemented your property, create a config file for it in ``conf/props/`` and use it in your configs as described above.
+Once you've implemented your property, create a config file for it in ``src/chemtorch/conf/props/`` and use it in your configs as described above.
 
 Implementation Guidelines
 -------------------------

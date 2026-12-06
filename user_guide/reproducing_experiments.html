@@ -408,8 +408,8 @@ options:
 </div>
 </div>
 </li>
-<li><p>If we save the config to <code class="docutils literal notranslate"><span class="pre">conf/saved_configs/my_experiment/my_run.yaml</span></code>, we can run the following command to reproduce the experiment:</p>
-<div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="ne">chemtorch</span><span class="w"> </span>-cd=conf/saved_configs/my_experiment<span class="w"> </span>-cn<span class="o">=</span>my_run
+<li><p>If we save the config to <code class="docutils literal notranslate"><span class="pre">saved_configs/my_experiment/my_run.yaml</span></code>, we can run the following command to reproduce the experiment:</p>
+<div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="ne">chemtorch</span><span class="w"> </span>-cd=saved_configs/my_experiment<span class="w"> </span>-cn<span class="o">=</span>my_run
 </pre></div>
 </div>
 <p>This will run the exact same experiment as before, using the same config parameters.</p>
@@ -418,8 +418,8 @@ options:
 <section id="reproducing-the-chemtorch-benchmarks">
 <h2>Reproducing The ChemTorch Benchmarks<a class="headerlink" href="#reproducing-the-chemtorch-benchmarks" title="Link to this heading">#</a></h2>
 <p>The <a class="reference external" href="https://chemrxiv.org/engage/chemrxiv/article-details/690357d9a482cba122e366b6">ChemTorch white paper</a> includes a set of benchmark experiments that can be easily reproduced using the steps outlined above.
-The configs for these experiments are available in the <code class="docutils literal notranslate"><span class="pre">conf/saved_configs/chemtorch_benchmarks/</span></code> folder:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>conf/saved_configs/chemtorch_benchmarks/
+The configs for these experiments are available in the <code class="docutils literal notranslate"><span class="pre">saved_configs/chemtorch_benchmarks/</span></code> folder:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>saved_configs/chemtorch_benchmarks/
 ├── optimal_model_configs
 │   ├── atom_han.yaml
 │   ├── cgr_dmpnn.yaml
@@ -437,7 +437,7 @@ The configs for these experiments are available in the <code class="docutils lit
 <p>The optimal model configs contain the best hyper-parameters found for each model/reaction representation on the benchmark datasets.
 The data split benchmark configs use the same hyper-parameters as the optimal model config, but vary the data splitting strategy to demonstrate the effect of data splits on model performance.</p>
 <p>For example, run the following command to reproduce the CGR/D-MPNN experiment with seeds 0 to 9:</p>
-<div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="ne">chemtorch</span><span class="w"> </span>-m<span class="w"> </span>-cd=conf/saved_configs/chemtorch_benchmarks/optimal_model_configs<span class="w"> </span>-cn<span class="o">=</span>cgr_dmpnn<span class="w"> </span><span class="gi">+experiment</span><span class="o">=</span>chemtorch_benchmarks<span class="w"> </span><span class="gi">seed</span><span class="o">=</span>0,1,2,3,4,5,6,7,8,9
+<div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="ne">chemtorch</span><span class="w"> </span>-m<span class="w"> </span>-cd=saved_configs/chemtorch_benchmarks/optimal_model_configs<span class="w"> </span>-cn<span class="o">=</span>cgr_dmpnn<span class="w"> </span><span class="gi">+experiment</span><span class="o">=</span>chemtorch_benchmarks<span class="w"> </span><span class="gi">seed</span><span class="o">=</span>0,1,2,3,4,5,6,7,8,9
 </pre></div>
 </div>
 <p>The multirun (<code class="docutils literal notranslate"><span class="pre">-m</span></code>) flag will run the experiment with all the specified seeds in sequence (see <a class="reference internal" href="cli_usage.html#cli-usage"><span class="std std-ref">CLI Usage</span></a>).</p>

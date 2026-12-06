@@ -314,6 +314,7 @@ document.write(`
                   
   <h1>Source code for chemtorch.core.data_module</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">builtins</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">TypeGuard</span><span class="p">,</span> <span class="n">cast</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lightning</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">L</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
@@ -328,6 +329,7 @@ document.write(`
 <span class="kn">from</span><span class="w"> </span><span class="nn">chemtorch.core.property_system</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetProperty</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">chemtorch.components.representation.abstract_representation</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractRepresentation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">chemtorch.components.transform.abstract_transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractTransform</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">chemtorch.utils.test_collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize_named_test_collection</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">chemtorch.utils.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">AugmentationType</span><span class="p">,</span> <span class="n">DataLoaderFactoryProtocol</span><span class="p">,</span> <span class="n">DataSplit</span><span class="p">,</span> <span class="n">DatasetKey</span><span class="p">,</span> <span class="n">TransformType</span>
 
 
@@ -460,21 +462,11 @@ document.write(`
             <span class="bp">self</span><span class="o">.</span><span class="n">train_dataset</span> <span class="o">=</span> <span class="n">create_dataset</span><span class="p">(</span><span class="s2">&quot;train&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">subsample_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;train&quot;</span><span class="p">),</span> <span class="n">transform_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;train&quot;</span><span class="p">),</span> <span class="n">augmentation_list</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">val_dataset</span> <span class="o">=</span> <span class="n">create_dataset</span><span class="p">(</span><span class="s2">&quot;val&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">val</span><span class="p">,</span> <span class="n">subsample_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;val&quot;</span><span class="p">),</span> <span class="n">transform_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;val&quot;</span><span class="p">))</span>
 
-            <span class="c1"># Handle test datasets - flatten them as individual properties</span>
-            <span class="n">test_transforms</span> <span class="o">=</span> <span class="n">transform_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">)</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">test_transforms</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
-                <span class="c1"># Create multiple test datasets with different transforms</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">test_dataset</span> <span class="o">=</span> <span class="n">create_dataset</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">,</span> <span class="n">subsample_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">))</span>  <span class="c1"># Default without transform</span>
-                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">transform</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">test_transforms</span><span class="p">):</span>
-                    <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;test_</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">_dataset&quot;</span><span class="p">,</span> <span class="n">create_dataset</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;test_</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">,</span> <span class="n">subsample_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">),</span> <span class="n">transform</span><span class="o">=</span><span class="n">transform</span><span class="p">))</span>
-            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">test_transforms</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-                <span class="c1"># Create named test datasets</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">test_dataset</span> <span class="o">=</span> <span class="n">create_dataset</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">,</span> <span class="n">subsample_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">))</span>  <span class="c1"># Default without transform</span>
-                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">transform</span> <span class="ow">in</span> <span class="n">test_transforms</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                    <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;test_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_dataset&quot;</span><span class="p">,</span> <span class="n">create_dataset</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;test/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">,</span> <span class="n">subsample_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">),</span> <span class="n">transform</span><span class="o">=</span><span class="n">transform</span><span class="p">))</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># Single test transform or None -&gt; single test dataset </span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">test_dataset</span> <span class="o">=</span> <span class="n">create_dataset</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">,</span> <span class="n">subsample_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">),</span> <span class="n">test_transforms</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_register_test_datasets</span><span class="p">(</span>
+                <span class="n">test_data</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">,</span>
+                <span class="n">test_transforms</span><span class="o">=</span><span class="n">transform_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">),</span>
+                <span class="n">datasets_factory</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span><span class="n">create_dataset</span><span class="p">,</span> <span class="n">subsample</span><span class="o">=</span><span class="n">subsample_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">)),</span>
+            <span class="p">)</span>
 
         <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">predict_dataset</span> <span class="o">=</span> <span class="n">create_dataset</span><span class="p">(</span><span class="s2">&quot;predict&quot;</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">subsample_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;predict&quot;</span><span class="p">),</span> <span class="n">transform_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;predict&quot;</span><span class="p">))</span>
@@ -554,7 +546,6 @@ document.write(`
         <span class="p">)</span></div>
 
     
-    <span class="c1"># TODO: Remove (not needed if custom trainer is implemented that passes the dataloader name directly to the routine)</span>
 <div class="viewcode-block" id="DataModule.maybe_get_test_dataloader_idx_to_suffix">
 <a class="viewcode-back" href="../../../api_autodoc/core.html#chemtorch.core.data_module.DataModule.maybe_get_test_dataloader_idx_to_suffix">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">maybe_get_test_dataloader_idx_to_suffix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
@@ -591,8 +582,6 @@ document.write(`
 
 
     <span class="c1">########## Lightning DataModule Methods ##############################################</span>
-    <span class="c1"># TODO: Optionally, add `prepare_data()` to preprocess datasets and save preprocesssed data to disc.</span>
-    <span class="c1"># TODO: Optionally, move dataset initialization to `setup()` method to allow for lazy loading.</span>
 <div class="viewcode-block" id="DataModule.train_dataloader">
 <a class="viewcode-back" href="../../../api_autodoc/core.html#chemtorch.core.data_module.DataModule.train_dataloader">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">train_dataloader</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
@@ -654,7 +643,70 @@ document.write(`
             <span class="k">return</span> <span class="p">[</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">dataloader_factory</span><span class="p">(</span><span class="n">dataset</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">get_dataset</span><span class="p">(</span><span class="n">cast</span><span class="p">(</span><span class="n">DatasetKey</span><span class="p">,</span> <span class="n">name</span><span class="p">)),</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
                 <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">sorted_names</span>
-            <span class="p">]</span></div>
+            <span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_register_test_datasets</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">test_data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">],</span>
+        <span class="n">test_transforms</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+        <span class="n">datasets_factory</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">DatasetBase</span><span class="p">],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Register the primary test dataset and any additional named test variants.</span>
+
+<span class="sd">        This is the normalization point for two different sources of extra test</span>
+<span class="sd">        sets: the data source can provide multiple named test dataframes, and</span>
+<span class="sd">        `transform[&quot;test&quot;]` can generate additional variants from the base</span>
+<span class="sd">        `test` dataframe.</span>
+
+<span class="sd">        Both cases are converted into dataset attributes following the existing</span>
+<span class="sd">        convention:</span>
+<span class="sd">        - `test_dataset` for the primary test set</span>
+<span class="sd">        - `test_&lt;suffix&gt;_dataset` for additional test variants</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">register_test_dataset</span><span class="p">(</span><span class="n">dataset_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dataframe</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">transform</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">            </span><span class="sd">&quot;&quot;&quot;Create and attach a test dataset under the conventional attribute name.&quot;&quot;&quot;</span>
+            <span class="n">attr_name</span> <span class="o">=</span> <span class="s2">&quot;test_dataset&quot;</span> <span class="k">if</span> <span class="n">dataset_key</span> <span class="o">==</span> <span class="s2">&quot;test&quot;</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">dataset_key</span><span class="si">}</span><span class="s2">_dataset&quot;</span>
+            <span class="nb">setattr</span><span class="p">(</span>
+                <span class="bp">self</span><span class="p">,</span>
+                <span class="n">attr_name</span><span class="p">,</span>
+                <span class="n">datasets_factory</span><span class="p">(</span><span class="n">dataset_key</span><span class="p">,</span> <span class="n">dataframe</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">transform</span><span class="p">),</span>
+            <span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">normalize_dataset_key</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">            </span><span class="sd">&quot;&quot;&quot;Ensure all non-primary test variants use the `test_&lt;suffix&gt;` prefix.&quot;&quot;&quot;</span>
+            <span class="k">return</span> <span class="n">name</span> <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">)</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;test_</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span>
+
+        <span class="n">named_tests</span> <span class="o">=</span> <span class="n">normalize_named_test_collection</span><span class="p">(</span><span class="n">test_data</span><span class="p">)</span>
+        <span class="n">base_test_df</span> <span class="o">=</span> <span class="n">named_tests</span><span class="p">[</span><span class="s2">&quot;test&quot;</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">test_transforms</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)):</span>
+            <span class="k">for</span> <span class="n">dataset_key</span><span class="p">,</span> <span class="n">dataframe</span> <span class="ow">in</span> <span class="n">named_tests</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">normalized_key</span> <span class="o">=</span> <span class="s2">&quot;test&quot;</span> <span class="k">if</span> <span class="n">dataset_key</span> <span class="o">==</span> <span class="s2">&quot;test&quot;</span> <span class="k">else</span> <span class="n">normalize_dataset_key</span><span class="p">(</span><span class="n">dataset_key</span><span class="p">)</span>
+                <span class="n">register_test_dataset</span><span class="p">(</span><span class="n">normalized_key</span><span class="p">,</span> <span class="n">dataframe</span><span class="p">)</span>
+
+            <span class="n">transform_items</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="nb">enumerate</span><span class="p">(</span><span class="n">test_transforms</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">test_transforms</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span>
+                <span class="k">else</span> <span class="n">test_transforms</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">transform_name</span><span class="p">,</span> <span class="n">transform</span> <span class="ow">in</span> <span class="n">transform_items</span><span class="p">:</span>
+                <span class="n">dataset_key</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;test_</span><span class="si">{</span><span class="n">transform_name</span><span class="si">}</span><span class="s2">&quot;</span>
+                    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">test_transforms</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span>
+                    <span class="k">else</span> <span class="n">normalize_dataset_key</span><span class="p">(</span><span class="n">transform_name</span><span class="p">)</span>
+                <span class="p">)</span>
+                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">dataset_key</span><span class="si">}</span><span class="s2">_dataset&quot;</span><span class="p">):</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Duplicate test dataset key generated: </span><span class="si">{</span><span class="n">dataset_key</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="n">register_test_dataset</span><span class="p">(</span><span class="n">dataset_key</span><span class="p">,</span> <span class="n">base_test_df</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">transform</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">dataset_key</span><span class="p">,</span> <span class="n">dataframe</span> <span class="ow">in</span> <span class="n">named_tests</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">register_test_dataset</span><span class="p">(</span>
+                    <span class="s2">&quot;test&quot;</span> <span class="k">if</span> <span class="n">dataset_key</span> <span class="o">==</span> <span class="s2">&quot;test&quot;</span> <span class="k">else</span> <span class="n">normalize_dataset_key</span><span class="p">(</span><span class="n">dataset_key</span><span class="p">),</span>
+                    <span class="n">dataframe</span><span class="p">,</span>
+                    <span class="n">transform</span><span class="o">=</span><span class="n">test_transforms</span><span class="p">,</span>
+                <span class="p">)</span></div>
 
 </pre></div>
 

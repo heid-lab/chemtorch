@@ -9,7 +9,7 @@ This page documents all ChemTorch-specific configuration options that can be set
 If you look for guidance on designing configuration files, see :ref:`hydra` which covers ChemTorch-specific extensions to the standard Hydra configuration system.
 
 .. note::
-    Defaults are set in ``conf/base.yaml``, however, not all supported options necessarily have a corresponding default value since specifyng ``key=null`` in the config is the same as not setting the key at all.
+    Defaults are set in ``src/chemtorch/conf/base.yaml``, however, not all supported options necessarily have a corresponding default value since specifyng ``key=null`` in the config is the same as not setting the key at all.
     Just know that you can still set all options listed below in your experiment config or add them in the CLI via ``+key``.
 
 

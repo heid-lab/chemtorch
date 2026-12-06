@@ -361,6 +361,7 @@ document.write(`
                 <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#connect-w-b">Connect W&amp;B</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#log-your-chemtorch-runs">Log Your ChemTorch Runs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#log-training-time">Log Training Time</a></li>
 </ul>
             </nav>
         </div>
@@ -409,8 +410,8 @@ You can change the project name via the <code class="code docutils literal notra
 </pre></div>
 </div>
 <p>To avoid having to specify <code class="code docutils literal notranslate"><span class="pre">project_name</span></code> every time, you can override the default project name
-in <code class="code docutils literal notranslate"><span class="pre">conf/base.yaml</span></code> to your desired project name:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># conf/base.yaml</span>
+in <code class="code docutils literal notranslate"><span class="pre">src/chemtorch/conf/base.yaml</span></code> to your desired project name:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># src/chemtorch/conf/base.yaml</span>
 <span class="nt">project_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my_project</span>
 </pre></div>
 </div>
@@ -423,6 +424,28 @@ You can name your runs by setting <code class="code docutils literal notranslate
 <div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="ne">chemtorch</span><span class="w"> </span><span class="gi">+experiment</span><span class="o">=</span>graph<span class="w"> </span><span class="gi">data_module.subsample</span><span class="o">=</span>0.05<span class="w"> </span><span class="gi">log</span><span class="o">=</span>true<span class="w"> </span><span class="gi">group_name</span><span class="o">=</span>my_experiment
 </pre></div>
 </div>
+<p>To make runs easier to filter in the W&amp;B runs table, you can tag them with <code class="code docutils literal notranslate"><span class="pre">wandb_tags</span></code>.
+Pass a single tag directly, or several tags as a list:</p>
+<div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="ne">chemtorch</span><span class="w"> </span><span class="gi">+experiment</span><span class="o">=</span>graph<span class="w"> </span><span class="gi">data_module.subsample</span><span class="o">=</span>0.05<span class="w"> </span><span class="gi">log</span><span class="o">=</span>true<span class="w"> </span><span class="gi">wandb_tags</span><span class="o">=</span>benchmark
+<span class="ne">chemtorch</span><span class="w"> </span><span class="gi">+experiment</span><span class="o">=</span>graph<span class="w"> </span><span class="gi">data_module.subsample</span><span class="o">=</span>0.05<span class="w"> </span><span class="gi">log</span><span class="o">=</span>true<span class="w"> </span>&#39;wandb_tags=[benchmark,cgr]&#39;
+</pre></div>
+</div>
+<p>Put quotes around list overrides: otherwise your shell may interpret the brackets (zsh, for example, fails with <code class="code docutils literal notranslate"><span class="pre">no</span> <span class="pre">matches</span> <span class="pre">found</span></code>).</p>
+</section>
+<section id="log-training-time">
+<h2>Log Training Time<a class="headerlink" href="#log-training-time" title="Link to this heading">#</a></h2>
+<p>To log the wall-clock training time per epoch and in total, add the <code class="code docutils literal notranslate"><span class="pre">TrainingTimeCallback</span></code> to the trainer callbacks in your experiment config:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">trainer</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">callbacks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lightning.pytorch.callbacks.EarlyStopping</span>
+<span class="w">      </span><span class="nt">monitor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">val_loss_epoch</span>
+<span class="w">      </span><span class="nt">min_delta</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.01</span>
+<span class="w">      </span><span class="nt">patience</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
+<span class="w">      </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">min</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">chemtorch.utils.TrainingTimeCallback</span>
+</pre></div>
+</div>
+<p>This logs <code class="code docutils literal notranslate"><span class="pre">train/time_epoch_sec</span></code>, <code class="code docutils literal notranslate"><span class="pre">train/time_epoch_mean_sec</span></code>, <code class="code docutils literal notranslate"><span class="pre">train/time_epoch_std_sec</span></code>, <code class="code docutils literal notranslate"><span class="pre">train/time_total_sec</span></code> and <code class="code docutils literal notranslate"><span class="pre">train/epochs_completed</span></code>, and adds them to the run summary in W&amp;B.</p>
 </section>
 </section>
 
@@ -473,6 +496,7 @@ You can name your runs by setting <code class="code docutils literal notranslate
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#connect-w-b">Connect W&amp;B</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#log-your-chemtorch-runs">Log Your ChemTorch Runs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#log-training-time">Log Training Time</a></li>
 </ul>
   </nav></div>
 

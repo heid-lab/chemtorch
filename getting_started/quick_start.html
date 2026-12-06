@@ -359,7 +359,11 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#install-from-pypi">Install from PyPI</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#install-from-source">Install from Source</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import-data">Import Data</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#launch-your-first-experiment">Launch Your First Experiment</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#detailed-installation-reference">Detailed Installation Reference</a><ul class="nav section-nav flex-column">
@@ -388,7 +392,27 @@ document.write(`
 <p>This page will help you install ChemTorch and run your first experiment.</p>
 <section id="installation">
 <h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h2>
-<p>First clone this repo and navigate to it:</p>
+<section id="install-from-pypi">
+<h3>Install from PyPI<a class="headerlink" href="#install-from-pypi" title="Link to this heading">#</a></h3>
+<p>To use ChemTorch as a library or run it with your own configs, install it from PyPI:</p>
+<div class="highlight-install notranslate"><div class="highlight"><pre><span></span><span class="nb">pip</span><span class="w"> </span>install<span class="w"> </span>chemtorch
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">pip</span></code> installs a default PyTorch build if none is present.
+To use a specific CUDA version, first install PyTorch for your hardware following the <a class="reference external" href="https://pytorch.org/get-started/locally/">PyTorch installation guide</a>, then install ChemTorch.</p>
+<p>The 3D models (e.g. <code class="docutils literal notranslate"><span class="pre">dimereaction</span></code>, based on DimeNet) additionally need the compiled PyG extensions <code class="docutils literal notranslate"><span class="pre">pyg_lib</span></code>, <code class="docutils literal notranslate"><span class="pre">torch_scatter</span></code> and <code class="docutils literal notranslate"><span class="pre">torch_sparse</span></code>.
+Install them from the wheel index that matches your PyTorch and CUDA version, as described in the <a class="reference external" href="https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html">PyG installation guide</a>:</p>
+<div class="highlight-install notranslate"><div class="highlight"><pre><span></span><span class="nb">pip</span><span class="w"> </span>install<span class="w"> </span>pyg_lib<span class="w"> </span>torch_scatter<span class="w"> </span>torch_sparse<span class="w"> </span>-f<span class="w"> </span><span class="sx">https://data.pyg.org/whl/torch-${TORCH}+${CUDA}.html</span>
+</pre></div>
+</div>
+<p>where <code class="docutils literal notranslate"><span class="pre">${TORCH}</span></code> is your PyTorch version (e.g. <code class="docutils literal notranslate"><span class="pre">2.12.0</span></code>) and <code class="docutils literal notranslate"><span class="pre">${CUDA}</span></code> is <code class="docutils literal notranslate"><span class="pre">cpu</span></code> or your CUDA version (e.g. <code class="docutils literal notranslate"><span class="pre">cu128</span></code>).
+PyG no longer publishes <code class="docutils literal notranslate"><span class="pre">torch_sparse</span></code> wheels for PyTorch 2.13 and newer, so the 3D models currently require PyTorch 2.12 or older.
+All other components work without these extensions.</p>
+<p>To add your own experiment configs to an installed ChemTorch, see <a class="reference internal" href="config.html#config"><span class="std std-ref">Understanding Configs</span></a>.</p>
+</section>
+<section id="install-from-source">
+<h3>Install from Source<a class="headerlink" href="#install-from-source" title="Link to this heading">#</a></h3>
+<p>To reproduce the experiments from the paper or to develop ChemTorch, clone this repo and navigate to it:</p>
 <div class="highlight-install notranslate"><div class="highlight"><pre><span></span><span class="nb">git</span><span class="w"> </span>clone<span class="w"> </span><span class="sx">https://github.com/heid-lab/chemtorch.git</span>
 cd<span class="w"> </span>chemtorch
 </pre></div>
@@ -399,6 +423,7 @@ cd<span class="w"> </span>chemtorch
 </div>
 <p>Replace <code class="docutils literal notranslate"><span class="pre">&lt;backend&gt;</span></code> with the accelerator you plan to use (e.g. <code class="docutils literal notranslate"><span class="pre">cpu</span></code>, <code class="docutils literal notranslate"><span class="pre">macos</span></code>, <code class="docutils literal notranslate"><span class="pre">cu128</span></code>).</p>
 <p>Please refer to the <a class="reference internal" href="#install-details"><span class="std std-ref">detailed installation reference</span></a> for installation using <code class="docutils literal notranslate"><span class="pre">conda</span></code>, the full list of supported backends, and additional dependencies for developers. PyTorch Geometric-specific notes live in <a class="reference internal" href="#pyg-installation"><span class="std std-ref">PyG Installation</span></a>.</p>
+</section>
 </section>
 <section id="import-data">
 <h2>Import Data<a class="headerlink" href="#import-data" title="Link to this heading">#</a></h2>
@@ -470,7 +495,7 @@ Create a lightweight environment, activate it, and then let <code class="docutil
 </section>
 <section id="pyg-installation">
 <span id="id2"></span><h3>PyG Installation<a class="headerlink" href="#pyg-installation" title="Link to this heading">#</a></h3>
-<p>ChemTorch relies on PyTorch Geometric (PyG) and its companion wheels for graph learning.
+<p>ChemTorch relies on PyTorch Geometric (PyG) for graph learning. The compiled PyG extensions (companion wheels) are only required for the 3D models; all other components work without them.
 The installation script <code class="docutils literal notranslate"><span class="pre">scripts/install_pyg_deps.py</span></code> inspects the installed PyTorch distribution, prints the matching PyG install command, and executes it when you pass <code class="docutils literal notranslate"><span class="pre">--run</span></code> (or <code class="docutils literal notranslate"><span class="pre">-y</span></code>).
 Rerun it after every <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span></code> so your PyG wheels stay aligned.</p>
 <section id="trouble-shooting">
@@ -536,7 +561,11 @@ If PyG does not offer a wheel for you PyTorch build yet you have three options:
   </div>
   <nav class="bd-toc-nav page-toc">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installation">Installation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#install-from-pypi">Install from PyPI</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#install-from-source">Install from Source</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#import-data">Import Data</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#launch-your-first-experiment">Launch Your First Experiment</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#detailed-installation-reference">Detailed Installation Reference</a><ul class="nav section-nav flex-column">

@@ -381,7 +381,7 @@ This tutorial shows how by reproducing the performance curves from the ChemTorch
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>This tutorial assumes you already found a set of “optimal” hyperparameters via sweeps (see <a class="reference internal" href="../user_guide/sweeps.html#sweeps"><span class="std std-ref">Hyperparameter Sweeps</span></a>) and want to reproduce experiments (see <a class="reference internal" href="../user_guide/reproducing_experiments.html#reproducing-experiments"><span class="std std-ref">Reproducing Experiments</span></a>).
-The configs in <code class="docutils literal notranslate"><span class="pre">conf/saved_configs/chemtorch_benchmark/optimal_model_configs</span></code> are the fully resolved Hydra configs from those sweeps.</p>
+The configs in <code class="docutils literal notranslate"><span class="pre">saved_configs/chemtorch_benchmark/optimal_model_configs</span></code> are the fully resolved Hydra configs from those sweeps.</p>
 </div>
 <section id="step-1-select-dataset-sizes">
 <h2>Step 1 — Select Dataset Sizes<a class="headerlink" href="#step-1-select-dataset-sizes" title="Link to this heading">#</a></h2>
@@ -395,17 +395,17 @@ In the white paper we used the following:</p>
 <h2>Step 2 — Run benchmark<a class="headerlink" href="#step-2-run-benchmark" title="Link to this heading">#</a></h2>
 <p>To train a model on a fraction of the training data we specify <code class="docutils literal notranslate"><span class="pre">data_module.subsample</span></code> and set <code class="docutils literal notranslate"><span class="pre">+data_module.subsample_splits='[train]'</span></code> to only subsample the training dataset (validation and test sets stay fixed for comperability).
 To train the CGR/D-MPNN model on 1% of the training data we would use the following command:</p>
-<div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="ne">chemtorch</span><span class="w"> </span>-cd=conf/saved_configs/chemtorch_benchmark/optimal_model_configs<span class="w"> </span>-cn<span class="o">=</span>cgr_dmpnn<span class="w"> </span><span class="gi">data_module.subsample</span><span class="o">=</span>0.01<span class="w"> </span><span class="gi">+data_module.subsample_splits</span><span class="o">=</span>&#39;[train]&#39;<span class="w"> </span><span class="gi">group_name</span><span class="o">=</span>chemtorch_performance_curves
+<div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="ne">chemtorch</span><span class="w"> </span>-cd=saved_configs/chemtorch_benchmark/optimal_model_configs<span class="w"> </span>-cn<span class="o">=</span>cgr_dmpnn<span class="w"> </span><span class="gi">data_module.subsample</span><span class="o">=</span>0.01<span class="w"> </span><span class="gi">+data_module.subsample_splits</span><span class="o">=</span>&#39;[train]&#39;<span class="w"> </span><span class="gi">group_name</span><span class="o">=</span>chemtorch_performance_curves
 </pre></div>
 </div>
 <p>Adjust <code class="docutils literal notranslate"><span class="pre">group_name</span></code> as you like (useful for W&amp;B grouping).</p>
-<p>Below is a minimal shell script that runs a systematically sweeps over all models in <code class="docutils literal notranslate"><span class="pre">conf/saved_configs/chemtorch_benchmark/optimal_model_configs</span></code> and all training set sizes.</p>
+<p>Below is a minimal shell script that runs a systematically sweeps over all models in <code class="docutils literal notranslate"><span class="pre">saved_configs/chemtorch_benchmark/optimal_model_configs</span></code> and all training set sizes.</p>
 <div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="c">#!/usr/bin/env bash</span>
 set<span class="w"> </span>-euo<span class="w"> </span>pipefail
 
 <span class="gi">models</span><span class="o">=(</span>cgr_dmpnn<span class="w"> </span>atom_han<span class="w"> </span>drfp_mlp<span class="w"> </span>ts_dimenet++<span class="w"> </span>dimereaction)
 
-<span class="gi">base_cmd</span><span class="o">=</span>&quot;chemtorch<span class="w"> </span>-cd=conf/saved_configs/chemtorch_benchmark/optimal_model_configs&quot;
+<span class="gi">base_cmd</span><span class="o">=</span>&quot;chemtorch<span class="w"> </span>-cd=saved_configs/chemtorch_benchmark/optimal_model_configs&quot;
 <span class="gi">group_name</span><span class="o">=</span>&quot;chemtorch_performance_curves&quot;
 
 <span class="gi">models</span><span class="o">=(</span>cgr_dmpnn<span class="w"> </span>atom_han<span class="w"> </span>drfp_mlp<span class="w"> </span>dimereaction)

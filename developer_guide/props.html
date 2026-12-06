@@ -396,7 +396,7 @@ In ChemTorch this is handled by the regression routine’s <a class="reference i
 </li>
 <li><p><strong>GNN with interchangeable featurizers</strong>:
 Encoders consume per-node (or per-edge) feature vectors produced by your featurizer; the <code class="docutils literal notranslate"><span class="pre">input_dim</span></code> must match the length of these vectors.</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># conf/model/gnn.yaml</span>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># src/chemtorch/conf/model/gnn.yaml</span>
 <span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">chemtorch.components.model.GNNModel</span>
 <span class="nt">encoder</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">chemtorch.components.model.NodeEncoder</span>
@@ -412,7 +412,7 @@ Encoders consume per-node (or per-edge) feature vectors produced by your featuri
 <h2>Configuring Runtime Properties<a class="headerlink" href="#configuring-runtime-properties" title="Link to this heading">#</a></h2>
 <p>Let’s return to our GNN encoder example.
 Instead of hardcoding the input dimension we can declare the <a class="reference internal" href="../api_autodoc/core.html#chemtorch.core.property_system.NumNodeFeatures" title="chemtorch.core.property_system.NumNodeFeatures"><code class="xref py py-class docutils literal notranslate"><span class="pre">NumNodeFeatures</span></code></a> property to infer the size of the feature vector at runtime:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># conf/experiment/my_experiment.yaml</span>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># src/chemtorch/conf/experiment/my_experiment.yaml</span>
 <span class="nt">props</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">num_node_features</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">chemtorch.core.property_system.NumNodeFeatures</span>
@@ -481,14 +481,14 @@ Instead of hardcoding the input dimension we can declare the <a class="reference
 <section id="interpolating-runtime-properties">
 <h2>Interpolating Runtime Properties<a class="headerlink" href="#interpolating-runtime-properties" title="Link to this heading">#</a></h2>
 <p>Once you configure your runtime properties, you can use the <code class="docutils literal notranslate"><span class="pre">name</span></code> to interpolate their runtime values in your configs:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># conf/model/gnn.yaml</span>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># src/chemtorch/conf/model/gnn.yaml</span>
 <span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">chemtorch.components.model.GNNModel</span>
 <span class="nt">encoder</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">chemtorch.components.model.NodeEncoder</span>
 <span class="w">  </span><span class="nt">input_dim</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${num_node_features}</span><span class="w">  </span><span class="c1"># Automatically computed!</span>
 <span class="nt">hidden_dim</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">128</span>
 
-<span class="c1"># conf/routine/regression.yaml</span>
+<span class="c1"># src/chemtorch/conf/routine/regression.yaml</span>
 <span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">chemtorch.core.routine.RegressionRoutine</span>
 <span class="nt">target_mean</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${train_label_mean}</span>
 <span class="nt">target_std</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${train_label_std}</span>
@@ -500,8 +500,8 @@ Instead of hardcoding the input dimension we can declare the <a class="reference
 <h2>Reusing Existing Properties<a class="headerlink" href="#reusing-existing-properties" title="Link to this heading">#</a></h2>
 <p>ChemTorch already includes a series of useful properties.
 For a complete list of available built-in properties, see <a class="reference internal" href="../api_autodoc/core.html#module-chemtorch.core.property_system" title="chemtorch.core.property_system"><code class="xref py py-mod docutils literal notranslate"><span class="pre">chemtorch.core.property_system</span></code></a>.</p>
-<p>Each built-in property comes with a default config at <code class="docutils literal notranslate"><span class="pre">conf/props</span></code> so that you can just include them in the defaults list of your experiment config:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># conf/experiment/my_experiment.yaml</span>
+<p>Each built-in property comes with a default config at <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/props</span></code> so that you can just include them in the defaults list of your experiment config:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># src/chemtorch/conf/experiment/my_experiment.yaml</span>
 <span class="nt">defaults</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/props/num_node_features@props.num_node_features</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/props/num_edge_features@props.num_edge_features</span>
@@ -510,7 +510,7 @@ For a complete list of available built-in properties, see <a class="reference in
 </pre></div>
 </div>
 <p>This declares four properties to be computed.
-Each points to a config file in <code class="docutils literal notranslate"><span class="pre">conf/props/</span></code>.</p>
+Each points to a config file in <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/props/</span></code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>The defaults list syntax is a bit special here because we include configs that do not sit directly under the base config. Use the absolute path from the config root to the file, followed by the target node where it should be placed: <code class="docutils literal notranslate"><span class="pre">/path/to/config&#64;place.to.go</span></code>.
@@ -522,7 +522,7 @@ See the <a class="reference external" href="https://hydra.cc/docs/advanced/defau
 <p>To create a custom property, subclass <a class="reference internal" href="../api_autodoc/core.html#chemtorch.core.property_system.DatasetProperty" title="chemtorch.core.property_system.DatasetProperty"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatasetProperty</span></code></a> and implement the <code class="docutils literal notranslate"><span class="pre">compute()</span></code>.
 The method takes in an instance of <a class="reference internal" href="../api_autodoc/core.html#chemtorch.core.dataset_base.DatasetBase" title="chemtorch.core.dataset_base.DatasetBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatasetBase</span></code></a> corresponding to the partition selected as <code class="docutils literal notranslate"><span class="pre">source</span></code>.
 Tip: For properties that depend on a single sample’s representation (e.g., feature vector length), access the first item: <code class="docutils literal notranslate"><span class="pre">first_item</span> <span class="pre">=</span> <span class="pre">dataset[0]</span></code> and extract the data object from tuples as needed.</p>
-<p>Once you’ve implemented your property, create a config file for it in <code class="docutils literal notranslate"><span class="pre">conf/props/</span></code> and use it in your configs as described above.</p>
+<p>Once you’ve implemented your property, create a config file for it in <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/props/</span></code> and use it in your configs as described above.</p>
 <section id="implementation-guidelines">
 <h3>Implementation Guidelines<a class="headerlink" href="#implementation-guidelines" title="Link to this heading">#</a></h3>
 <ol class="arabic">

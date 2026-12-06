@@ -327,11 +327,6 @@ document.write(`
 <span class="kn">from</span><span class="w"> </span><span class="nn">chemtorch.utils.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">AugmentationType</span><span class="p">,</span> <span class="n">DatasetKey</span>
 
 
-<span class="c1"># TODO: Centralize logging</span>
-<span class="c1"># TODO: Consider saving the precomputed data objects to disk to </span>
-<span class="c1"># save preprocessing time for repeated runs with the same dataset.</span>
-<span class="c1"># Note: Update precompute_time property to return 0 or time taken</span>
-<span class="c1"># to load from disk.</span>
 <span class="n">T</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">&quot;T&quot;</span><span class="p">)</span>
 <span class="n">R</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">&quot;R&quot;</span><span class="p">,</span> <span class="n">bound</span><span class="o">=</span><span class="n">AbstractRepresentation</span><span class="p">)</span>
 

@@ -10,7 +10,7 @@ This tutorial shows how by reproducing the performance curves from the ChemTorch
 
 .. note::
     This tutorial assumes you already found a set of "optimal" hyperparameters via sweeps (see :ref:`sweeps`) and want to reproduce experiments (see :ref:`reproducing-experiments`).
-    The configs in ``conf/saved_configs/chemtorch_benchmark/optimal_model_configs`` are the fully resolved Hydra configs from those sweeps.
+    The configs in ``saved_configs/chemtorch_benchmark/optimal_model_configs`` are the fully resolved Hydra configs from those sweeps.
 
 Step 1 --- Select Dataset Sizes
 -------------------------------
@@ -28,11 +28,11 @@ To train the CGR/D-MPNN model on 1% of the training data we would use the follow
 
 .. code-block:: chemtorch
 
-    chemtorch -cd=conf/saved_configs/chemtorch_benchmark/optimal_model_configs -cn=cgr_dmpnn data_module.subsample=0.01 +data_module.subsample_splits='[train]' group_name=chemtorch_performance_curves
+    chemtorch -cd=saved_configs/chemtorch_benchmark/optimal_model_configs -cn=cgr_dmpnn data_module.subsample=0.01 +data_module.subsample_splits='[train]' group_name=chemtorch_performance_curves
 
 Adjust ``group_name`` as you like (useful for W&B grouping).
 
-Below is a minimal shell script that runs a systematically sweeps over all models in ``conf/saved_configs/chemtorch_benchmark/optimal_model_configs`` and all training set sizes.
+Below is a minimal shell script that runs a systematically sweeps over all models in ``saved_configs/chemtorch_benchmark/optimal_model_configs`` and all training set sizes.
 
 .. code-block:: chemtorch
 
@@ -41,7 +41,7 @@ Below is a minimal shell script that runs a systematically sweeps over all model
 
     models=(cgr_dmpnn atom_han drfp_mlp ts_dimenet++ dimereaction)
 
-    base_cmd="chemtorch -cd=conf/saved_configs/chemtorch_benchmark/optimal_model_configs"
+    base_cmd="chemtorch -cd=saved_configs/chemtorch_benchmark/optimal_model_configs"
     group_name="chemtorch_performance_curves"
 
     models=(cgr_dmpnn atom_han drfp_mlp dimereaction)

@@ -371,6 +371,7 @@ document.write(`
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#via-command-line-quick-experiments">1. Via Command Line (Quick Experiments)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#via-editing-component-configs-not-recommended">2. Via Editing Component Configs (Not Recommended)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#via-experiment-configs-recommended">3. Via Experiment Configs (Recommended)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#installed-chemtorch-from-pypi">Installed ChemTorch from PyPI?</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-values-get-resolved">How Values Get Resolved</a></li>
@@ -417,16 +418,15 @@ If you’re new to YAML, here’s a quick primer:</p>
 </section>
 <section id="the-configuration-folder">
 <h2>The Configuration Folder<a class="headerlink" href="#the-configuration-folder" title="Link to this heading">#</a></h2>
-<p>All configuration files live in the <code class="docutils literal notranslate"><span class="pre">conf/</span></code> folder at the root of the ChemTorch repository:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>conf/
+<p>The built-in configuration files live in the <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/</span></code> folder of the ChemTorch repository and are shipped with the <code class="docutils literal notranslate"><span class="pre">chemtorch</span></code> package:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>src/chemtorch/conf/
 ├── base.yaml
 ├── experiment/
 ├── data_module/
 ├── model/
 ├── routine/
 ├── trainer/
-├── props/
-└── saved_configs/
+└── props/
 </pre></div>
 </div>
 <p>Here’s what each part does:</p>
@@ -434,9 +434,9 @@ If you’re new to YAML, here’s a quick primer:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">base.yaml</span></code>: Top-level defaults loaded automatically</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">data_module/</span></code>, <code class="docutils literal notranslate"><span class="pre">model/</span></code>, <code class="docutils literal notranslate"><span class="pre">routine/</span></code>, <code class="docutils literal notranslate"><span class="pre">trainer/</span></code>: Component configs matching the pipeline from <a class="reference internal" href="overview.html#overview"><span class="std std-ref">ChemTorch Overview</span></a></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">experiment/</span></code>: Your experiment configurations (see <a class="reference internal" href="experiments.html#experiments"><span class="std std-ref">Creating Experiments</span></a>)</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">saved_configs/</span></code>: Saved configs for reproducibility (see <a class="reference internal" href="../user_guide/reproducing_experiments.html#reproducing-experiments"><span class="std std-ref">Reproducing Experiments</span></a>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">props/</span></code>: Runtime-computed properties (see <a class="reference internal" href="../developer_guide/props.html#props"><span class="std std-ref">Runtime Properties</span></a>)</p></li>
 </ul>
+<p>Saved configs for reproducing experiments live separately in the top-level <code class="docutils literal notranslate"><span class="pre">saved_configs/</span></code> folder of the repository (see <a class="reference internal" href="../user_guide/reproducing_experiments.html#reproducing-experiments"><span class="std std-ref">Reproducing Experiments</span></a>). They are not part of the <code class="docutils literal notranslate"><span class="pre">chemtorch</span></code> package.</p>
 <p>Each component folder (<code class="docutils literal notranslate"><span class="pre">data_module/</span></code>, <code class="docutils literal notranslate"><span class="pre">model/</span></code>, etc.) contains interchangeable configs for that pipeline stage.
 For example, <code class="docutils literal notranslate"><span class="pre">model/</span></code> has configs for DMPNN, GCN, GAT, and other architectures—all implementing the same interface but with different internal structure.</p>
 </section>
@@ -448,7 +448,7 @@ Hydra’s key feature is <strong>hierarchical composition</strong> - the ability
 <h3>The Config Tree<a class="headerlink" href="#the-config-tree" title="Link to this heading">#</a></h3>
 <p>The component folders (<code class="docutils literal notranslate"><span class="pre">model/</span></code>, <code class="docutils literal notranslate"><span class="pre">routine/</span></code>, etc.) form a <strong>config tree</strong>.
 Each folder is a <strong>config group</strong> - a category of interchangeable components.</p>
-<p>For example, <code class="docutils literal notranslate"><span class="pre">conf/model/</span></code> contains different model architectures:</p>
+<p>For example, <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/model/</span></code> contains different model architectures:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>model/
 ├── dmpnn.yaml
 ├── gcn.yaml
@@ -533,8 +533,8 @@ For more CLI patterns, see <a class="reference internal" href="../user_guide/cli
 </section>
 <section id="via-editing-component-configs-not-recommended">
 <h3>2. Via Editing Component Configs (Not Recommended)<a class="headerlink" href="#via-editing-component-configs-not-recommended" title="Link to this heading">#</a></h3>
-<p>You <em>can</em> directly edit files in <code class="docutils literal notranslate"><span class="pre">conf/model/</span></code>, <code class="docutils literal notranslate"><span class="pre">conf/routine/</span></code>, etc.
-For example, you could open <code class="docutils literal notranslate"><span class="pre">conf/model/dmpnn.yaml</span></code> and change <code class="docutils literal notranslate"><span class="pre">hidden_channels:</span> <span class="pre">128</span></code> to <code class="docutils literal notranslate"><span class="pre">hidden_channels:</span> <span class="pre">256</span></code>.</p>
+<p>You <em>can</em> directly edit files in <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/model/</span></code>, <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/routine/</span></code>, etc.
+For example, you could open <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/model/dmpnn.yaml</span></code> and change <code class="docutils literal notranslate"><span class="pre">hidden_channels:</span> <span class="pre">128</span></code> to <code class="docutils literal notranslate"><span class="pre">hidden_channels:</span> <span class="pre">256</span></code>.</p>
 <p>However, this is <strong>not recommended</strong> because:</p>
 <ul class="simple">
 <li><p>It changes defaults for <em>all</em> experiments</p></li>
@@ -545,7 +545,7 @@ For example, you could open <code class="docutils literal notranslate"><span cla
 </section>
 <section id="via-experiment-configs-recommended">
 <h3>3. Via Experiment Configs (Recommended)<a class="headerlink" href="#via-experiment-configs-recommended" title="Link to this heading">#</a></h3>
-<p>Instead of editing component configs, create a new experiment config in <code class="docutils literal notranslate"><span class="pre">conf/experiment/</span></code>:</p>
+<p>Instead of editing component configs, create a new experiment config in <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/experiment/</span></code>:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># @package _global_</span>
 <span class="nt">defaults</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">/data_module/data_pipeline</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rdb7_fwd</span>
@@ -569,15 +569,40 @@ For example, you could open <code class="docutils literal notranslate"><span cla
 <p>This approach keeps your experiments organized and component configs reusable.
 Learn more in <a class="reference internal" href="experiments.html#experiments"><span class="std std-ref">Creating Experiments</span></a>.</p>
 </section>
+<section id="installed-chemtorch-from-pypi">
+<h3>Installed ChemTorch from PyPI?<a class="headerlink" href="#installed-chemtorch-from-pypi" title="Link to this heading">#</a></h3>
+<p>If you installed ChemTorch with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">chemtorch</span></code>, the built-in configs are part of the installed package and you should not edit them.
+Instead, keep your own configs in a folder of your project and add it to Hydra’s search path with <code class="docutils literal notranslate"><span class="pre">--config-dir</span></code> (short: <code class="docutils literal notranslate"><span class="pre">-cd</span></code>).
+Your configs are merged with the built-in ones, so they can build on any built-in component or experiment config:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>my_project/
+└── my_conf/
+    └── experiment/
+        └── my_experiment.yaml
+</pre></div>
+</div>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="c1"># my_conf/experiment/my_experiment.yaml</span>
+<span class="c1"># @package _global_</span>
+<span class="nt">defaults</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">graph</span><span class="w">          </span><span class="c1"># start from the built-in graph experiment</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">_self_</span>
+
+<span class="nt">model</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">hidden_channels</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">256</span>
+</pre></div>
+</div>
+<div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="ne">chemtorch</span><span class="w"> </span>-cd=my_conf<span class="w"> </span><span class="gi">+experiment</span><span class="o">=</span>my_experiment
+</pre></div>
+</div>
+</section>
 </section>
 <section id="how-values-get-resolved">
 <h2>How Values Get Resolved<a class="headerlink" href="#how-values-get-resolved" title="Link to this heading">#</a></h2>
 <p>When you run ChemTorch, configuration values are determined by priority (highest to lowest):</p>
 <ol class="arabic simple">
 <li><p><strong>Command-line overrides</strong>: <code class="docutils literal notranslate"><span class="pre">trainer.max_epochs=200</span></code></p></li>
-<li><p><strong>Experiment config</strong>: Values in <code class="docutils literal notranslate"><span class="pre">conf/experiment/your_experiment.yaml</span></code></p></li>
-<li><p><strong>Component defaults</strong>: Values in component configs (e.g., <code class="docutils literal notranslate"><span class="pre">conf/model/dmpnn.yaml</span></code>)</p></li>
-<li><p><strong>Base config</strong>: Values in <code class="docutils literal notranslate"><span class="pre">conf/base.yaml</span></code></p></li>
+<li><p><strong>Experiment config</strong>: Values in <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/experiment/your_experiment.yaml</span></code></p></li>
+<li><p><strong>Component defaults</strong>: Values in component configs (e.g., <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/model/dmpnn.yaml</span></code>)</p></li>
+<li><p><strong>Base config</strong>: Values in <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/base.yaml</span></code></p></li>
 </ol>
 <p>This means command-line overrides always win, followed by your experiment config, and so on.</p>
 </section>
@@ -640,6 +665,7 @@ Learn more in <a class="reference internal" href="experiments.html#experiments">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#via-command-line-quick-experiments">1. Via Command Line (Quick Experiments)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#via-editing-component-configs-not-recommended">2. Via Editing Component Configs (Not Recommended)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#via-experiment-configs-recommended">3. Via Experiment Configs (Recommended)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#installed-chemtorch-from-pypi">Installed ChemTorch from PyPI?</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-values-get-resolved">How Values Get Resolved</a></li>

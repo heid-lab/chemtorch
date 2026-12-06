@@ -42,7 +42,7 @@ Add (or keep) the following entry in ``test/test_integration/test_registry.yaml`
 	  experiment_configs:
 		 enabled: true
 		 invocation_mode: experiment
-		 path: conf/experiment
+		 path: src/chemtorch/conf/experiment
 		 test_cases:
 			- init
 			- smoke

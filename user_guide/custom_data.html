@@ -505,7 +505,7 @@ ChemTorch provides several splitters for different use cases:</p>
 </tbody>
 </table>
 </div>
-<p>For a complete list of available options and parameters, see <code class="docutils literal notranslate"><span class="pre">conf/data_module/data_pipeline/data_splitter/</span></code>.</p>
+<p>For a complete list of available options and parameters, see <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/data_module/data_pipeline/data_splitter/</span></code>.</p>
 </section>
 <section id="complete-example">
 <h3>Complete Example<a class="headerlink" href="#complete-example" title="Link to this heading">#</a></h3>
@@ -535,9 +535,9 @@ ChemTorch provides several splitters for different use cases:</p>
 <section id="defining-config-defaults">
 <h2>Defining Config Defaults<a class="headerlink" href="#defining-config-defaults" title="Link to this heading">#</a></h2>
 <p>Instead of specifying the full data pipeline inline every time, create reusable config files
-for each dataset under <code class="docutils literal notranslate"><span class="pre">conf/data_module/data_pipeline/</span></code>. This lets you swap data pipelines
+for each dataset under <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/data_module/data_pipeline/</span></code>. This lets you swap data pipelines
 from the CLI without touching your experiment config.</p>
-<p>For example, create <code class="docutils literal notranslate"><span class="pre">conf/data_module/data_pipeline/my_dataset.yaml</span></code>:</p>
+<p>For example, create <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/data_module/data_pipeline/my_dataset.yaml</span></code>:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">chemtorch.components.data_pipeline.SimpleDataPipeline</span>
 
 <span class="nt">data_source</span><span class="p">:</span>
@@ -566,7 +566,7 @@ from the CLI without touching your experiment config.</p>
 <span class="ne">chemtorch</span><span class="w"> </span><span class="gi">experiment</span><span class="o">=</span>my_experiment<span class="w"> </span><span class="gi">data_module.data_pipeline</span><span class="o">=</span>other_dataset
 </pre></div>
 </div>
-<p>See <code class="docutils literal notranslate"><span class="pre">conf/data_module/data_pipeline/</span></code> for examples like <code class="docutils literal notranslate"><span class="pre">rdb7_fwd.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">rgd1.yaml</span></code>, etc.</p>
+<p>See <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/data_module/data_pipeline/</span></code> for examples like <code class="docutils literal notranslate"><span class="pre">rdb7_fwd.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">rgd1.yaml</span></code>, etc.</p>
 </section>
 <section id="customizing-the-data-pipeline">
 <h2>Customizing the Data Pipeline<a class="headerlink" href="#customizing-the-data-pipeline" title="Link to this heading">#</a></h2>
@@ -635,8 +635,8 @@ in the config to keep things clear and reproducible.</p>
 </div>
 <p>You’ll also need to configure the data pipeline to point to your unlabeled data
 (see the sections above for data source, column mapper, and data splitter configuration).</p>
-<p>For a complete example, see <code class="docutils literal notranslate"><span class="pre">conf/experiment/opi_tutorial/inference.yaml</span></code>
-and <code class="docutils literal notranslate"><span class="pre">conf/experiment/opi_tutorial/training.yaml</span></code> for the corresponding training config.</p>
+<p>For a complete example, see <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/experiment/opi_tutorial/inference.yaml</span></code>
+and <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/experiment/opi_tutorial/training.yaml</span></code> for the corresponding training config.</p>
 </section>
 </section>
 </section>

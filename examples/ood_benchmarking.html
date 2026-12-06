@@ -406,8 +406,8 @@ You can (and should) substitute your own model, dataset, and hyperparameter-opti
 <section id="step-1-set-up-optimal-configs">
 <h2>Step 1 – Set up optimal configs<a class="headerlink" href="#step-1-set-up-optimal-configs" title="Link to this heading">#</a></h2>
 <p>Starting from the prerequisites above, pick the best-performing sweep run and turn it into a reusable “reference” config.
-For example, we saved the optimal model configs used in the chemtorch paper to <code class="docutils literal notranslate"><span class="pre">conf/saved_configs/chemtorch_benchmark/optimal_model_configs</span></code>:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>conf/saved_configs/chemtorch_benchmark/
+For example, we saved the optimal model configs used in the chemtorch paper to <code class="docutils literal notranslate"><span class="pre">saved_configs/chemtorch_benchmark/optimal_model_configs</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>saved_configs/chemtorch_benchmark/
 └── optimal_model_configs/
     ├── atom_han.yaml
     ├── cgr_dmpnn.yaml
@@ -432,10 +432,10 @@ In what follows we use the models from the ChemTorch paper as an example; replac
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SOURCE_MODEL_CONFIG_DIR</span></code></p></td>
-<td><p>Folder containing the per-model source configs (for example <code class="docutils literal notranslate"><span class="pre">conf/saved_configs/chemtorch_benchmark/optimal_model_configs</span></code>).</p></td>
+<td><p>Folder containing the per-model source configs (for example <code class="docutils literal notranslate"><span class="pre">saved_configs/chemtorch_benchmark/optimal_model_configs</span></code>).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OOD_CONFIG_OUTPUT_DIR</span></code></p></td>
-<td><p>Destination directory where the split configs will be written (for example <code class="docutils literal notranslate"><span class="pre">conf/saved_configs/chemtorch_benchmark/ood_benchmark</span></code>).</p></td>
+<td><p>Destination directory where the split configs will be written (for example <code class="docutils literal notranslate"><span class="pre">saved_configs/chemtorch_benchmark/ood_benchmark</span></code>).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PREDICTION_BASE</span></code> / <code class="docutils literal notranslate"><span class="pre">CHECKPOINT_BASE</span></code></p></td>
 <td><p>Base paths used for predictions and checkpoint directories when new configs are generated.</p></td>
@@ -477,7 +477,7 @@ In a typical workflow you will:</p>
 </pre></div>
 </div>
 <p>This command writes YAML files to
-<code class="docutils literal notranslate"><span class="pre">conf/saved_configs/chemtorch_benchmark/ood_benchmark/&lt;model&gt;/&lt;split&gt;.yaml</span></code>.
+<code class="docutils literal notranslate"><span class="pre">saved_configs/chemtorch_benchmark/ood_benchmark/&lt;model&gt;/&lt;split&gt;.yaml</span></code>.
 Pass <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> first if you want to see what would be created without touching the filesystem.</p>
 <section id="script-reference">
 <h3>Script reference<a class="headerlink" href="#script-reference" title="Link to this heading">#</a></h3>
@@ -510,14 +510,14 @@ options:
 <section id="choosing-ood-splits-rdb7-example">
 <h3>Choosing OOD splits (RDB7 example)<a class="headerlink" href="#choosing-ood-splits-rdb7-example" title="Link to this heading">#</a></h3>
 <p>To reproduce the OOD benchmark on RDB7 from the ChemTorch paper, refer to the
-config files in <code class="docutils literal notranslate"><span class="pre">conf/saved_configs/chemtorch_benchmark/ood_benchmark</span></code> for the
+config files in <code class="docutils literal notranslate"><span class="pre">saved_configs/chemtorch_benchmark/ood_benchmark</span></code> for the
 specific splitter settings used.</p>
 <p>For descriptions and parameters of all available splitters, see <a class="reference internal" href="../user_guide/custom_data.html#custom-dataset"><span class="std std-ref">Using Your Own Data</span></a>
 (“Configuring the Data Splitter” section).</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>New data splitters may have been added since the paper was published.
-Check <code class="docutils literal notranslate"><span class="pre">conf/data_module/data_pipeline/data_splitter/</span></code> and the corresponding
+Check <code class="docutils literal notranslate"><span class="pre">src/chemtorch/conf/data_module/data_pipeline/data_splitter/</span></code> and the corresponding
 Python implementations in <code class="docutils literal notranslate"><span class="pre">src/chemtorch/components/data_pipeline/data_splitter/</span></code>
 for the current, complete list and configuration options.</p>
 </div>
@@ -527,7 +527,7 @@ for the current, complete list and configuration options.</p>
 <h2>Step 4 – Launch the benchmark runs<a class="headerlink" href="#step-4-launch-the-benchmark-runs" title="Link to this heading">#</a></h2>
 <p>Each YAML file under <code class="docutils literal notranslate"><span class="pre">ood_benchmark/&lt;model&gt;/</span></code> is runnable on its own. Use <code class="docutils literal notranslate"><span class="pre">-cd</span></code> to point Hydra at the split folder and <code class="docutils literal notranslate"><span class="pre">-cn</span></code> to pick the split name. Combine with <code class="docutils literal notranslate"><span class="pre">-m</span></code> to sweep over seeds (see also <a class="reference internal" href="../user_guide/reproducing_experiments.html#reproducing-experiments"><span class="std std-ref">Reproducing Experiments</span></a> for the general pattern of running saved configs):</p>
 <div class="highlight-chemtorch notranslate"><div class="highlight"><pre><span></span><span class="ne">chemtorch</span><span class="w"> </span>-m<span class="w"> </span>\
-<span class="w">         </span>-cd=conf/saved_configs/chemtorch_benchmark/ood_benchmark/cgr_dmpnn<span class="w"> </span>\
+<span class="w">         </span>-cd=saved_configs/chemtorch_benchmark/ood_benchmark/cgr_dmpnn<span class="w"> </span>\
 <span class="w">         </span>-cn<span class="o">=</span>random_split<span class="w"> </span>\
 <span class="w">         </span><span class="gi">seed</span><span class="o">=</span>0,1,2,3,4,5,6,7,8,9<span class="w"> </span>\
 <span class="w">         </span><span class="gi">log</span><span class="o">=</span>true
@@ -571,11 +571,11 @@ each model’s MAE scaled by that model’s MAE on the random split.</span><a cl
 RDB7? Or do you want to try out a custom data splitter?</p>
 <section id="adding-a-new-baseline">
 <h3>Adding a new baseline:<a class="headerlink" href="#adding-a-new-baseline" title="Link to this heading">#</a></h3>
-<p>Tune the hyperparameter of your model with the same settings as for the other models of the benchmark (see <code class="docutils literal notranslate"><span class="pre">sweep/rdb7_fwd</span></code>), add the optimal config to <code class="docutils literal notranslate"><span class="pre">conf/saved_configs/chemtorch_benchmark/optimal_model_configs</span></code>, and run the OOD benchmark with the same settings as in the ChemTorch paper!</p>
+<p>Tune the hyperparameter of your model with the same settings as for the other models of the benchmark (see <code class="docutils literal notranslate"><span class="pre">sweep/rdb7_fwd</span></code>), add the optimal config to <code class="docutils literal notranslate"><span class="pre">saved_configs/chemtorch_benchmark/optimal_model_configs</span></code>, and run the OOD benchmark with the same settings as in the ChemTorch paper!</p>
 </section>
 <section id="adding-a-new-splitter">
 <h3>Adding a new splitter<a class="headerlink" href="#adding-a-new-splitter" title="Link to this heading">#</a></h3>
-<p>Add a new entry to <code class="docutils literal notranslate"><span class="pre">SPLIT_SPECS</span></code> inside <code class="docutils literal notranslate"><span class="pre">scripts/generate_data_split_configs.py</span></code> (set <code class="docutils literal notranslate"><span class="pre">file_name</span></code>, <code class="docutils literal notranslate"><span class="pre">prefix</span></code>, and <code class="docutils literal notranslate"><span class="pre">splitter</span></code> fields), use the generator to create matching YAML files, and retrain all models in <code class="docutils literal notranslate"><span class="pre">conf/saved_configs/chemtorch_benchmark/optimal_model_configs</span></code> with the same settings as in the ChemTorch paper!</p>
+<p>Add a new entry to <code class="docutils literal notranslate"><span class="pre">SPLIT_SPECS</span></code> inside <code class="docutils literal notranslate"><span class="pre">scripts/generate_data_split_configs.py</span></code> (set <code class="docutils literal notranslate"><span class="pre">file_name</span></code>, <code class="docutils literal notranslate"><span class="pre">prefix</span></code>, and <code class="docutils literal notranslate"><span class="pre">splitter</span></code> fields), use the generator to create matching YAML files, and retrain all models in <code class="docutils literal notranslate"><span class="pre">saved_configs/chemtorch_benchmark/optimal_model_configs</span></code> with the same settings as in the ChemTorch paper!</p>
 </section>
 </section>
 </section>

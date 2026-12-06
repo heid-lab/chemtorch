@@ -325,6 +325,7 @@ document.write(`
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">chemtorch.components.data_pipeline.column_mapper.abstract_column_mapper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractColumnMapper</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">chemtorch.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataSplit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">chemtorch.utils.test_collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">map_named_test_collection</span>
 
 
 <div class="viewcode-block" id="ColumnFilterAndRename">
@@ -385,7 +386,11 @@ document.write(`
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">):</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parse_dataframe</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
         <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">DataSplit</span><span class="p">):</span>
-            <span class="k">return</span> <span class="n">DataSplit</span><span class="p">(</span><span class="o">*</span><span class="nb">map</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_parse_dataframe</span><span class="p">,</span> <span class="n">data</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">DataSplit</span><span class="p">(</span>
+                <span class="n">train</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_parse_dataframe</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">),</span>
+                <span class="n">val</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_parse_dataframe</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">val</span><span class="p">),</span>
+                <span class="n">test</span><span class="o">=</span><span class="n">map_named_test_collection</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parse_dataframe</span><span class="p">),</span>
+            <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
                 <span class="s2">&quot;Input must be a pandas DataFrame or a DataSplit object containing DataFrames&quot;</span>
