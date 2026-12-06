@@ -10,7 +10,7 @@ In this tutorial you will learn how to create your own experiment config step by
 What is an Experiment Config?
 ==============================
 
-An experiment config is a YAML file in ``conf/experiment/`` that brings together all the pieces of your ML pipeline:
+An experiment config is a YAML file in ``src/chemtorch/conf/experiment/`` that brings together all the pieces of your ML pipeline:
 
 * Which dataset to use
 * How to represent the data (fingerprints, graphs, tokens, etc.)
@@ -31,17 +31,17 @@ Creating Your First Experiment Config
 
 Let's create a simple experiment that trains a multi-layer perceptron (MLP) on molecular fingerprints.
 This is a straightforward setup without complex dependencies, perfect for learning the basics.
-For reference, the final config is provided at ``conf/experiment/example/fingerprint.yaml``.
+For reference, the final config is provided at ``src/chemtorch/conf/experiment/example/fingerprint.yaml``.
 
 
 Step 1: Create the Config File
 -------------------------------
 
-Create a new file ``conf/experiment/my_fingerprint_experiment.yaml``:
+Create a new file ``src/chemtorch/conf/experiment/my_fingerprint_experiment.yaml``:
 
 .. code-block:: text
 
-    conf/
+    src/chemtorch/conf/
     ├── ...
     ├── experiment/
     │   ├── ...
@@ -90,7 +90,7 @@ Let's break this down:
 
 .. note::
 
-    The ``/`` prefix tells Hydra to look in the root ``conf/`` directory.
+    The ``/`` prefix tells Hydra to look in the root ``src/chemtorch/conf/`` directory.
     See :ref:`overview` for all available components.
 
 Step 4: Add Logging Configuration

@@ -141,7 +141,12 @@ class SupervisedRoutine(L.LightningModule):
         self.ckpt_path = ckpt_path
         self.resume_training = resume_training
         self.metrics = self._init_metrics(metrics) if self._should_init_metrics(metrics) else None  # type: ignore
+        self.additional_test_metrics = nn.ModuleList()
         self.test_dataloader_idx_to_suffix = test_dataloader_idx_to_suffix if test_dataloader_idx_to_suffix else {}
+        if self.test_dataloader_idx_to_suffix:
+            self._ensure_test_metric_count(
+                max(self.test_dataloader_idx_to_suffix) + 1
+            )
         self.ckpt_path = ckpt_path
         self.resume_training = resume_training
 
@@ -231,7 +236,22 @@ class SupervisedRoutine(L.LightningModule):
         # For multiple test dataloaders, use the dataloader name as postfix
         # Lightning will automatically add "test/" prefix, so we just need to distinguish between dataloaders
         suffix = self._get_test_suffix(dataloader_idx)
-        return self._step(batch, partition="test", test_suffix=suffix)
+        return self._step(
+            batch,
+            partition="test",
+            test_suffix=suffix,
+            test_dataloader_idx=dataloader_idx,
+        )
+
+    def on_test_start(self) -> None:
+        """Register one independent metric set per test dataloader."""
+        test_dataloaders = self.trainer.test_dataloaders
+        num_test_dataloaders = (
+            len(test_dataloaders)
+            if isinstance(test_dataloaders, (list, tuple))
+            else 1
+        )
+        self._ensure_test_metric_count(num_test_dataloaders)
 
     def _get_test_suffix(self, dataloader_idx: int) -> str:
         if dataloader_idx == 0:
@@ -240,6 +260,28 @@ class SupervisedRoutine(L.LightningModule):
             name = self.test_dataloader_idx_to_suffix[dataloader_idx]
             return f"/{name}" if name else f"/{dataloader_idx}"
         return f"/{dataloader_idx}"
+
+    def _get_test_metrics(
+        self,
+        dataloader_idx: int,
+    ) -> Metric | MetricCollection:
+        """Return stateful metrics dedicated to one test dataloader."""
+        if self.metrics is None or "test" not in self.metrics:
+            raise RuntimeError("Test metrics are not configured.")
+        if dataloader_idx == 0:
+            return self.metrics["test"]
+
+        self._ensure_test_metric_count(dataloader_idx + 1)
+        return self.additional_test_metrics[dataloader_idx - 1]
+
+    def _ensure_test_metric_count(self, count: int) -> None:
+        """Register metric clones for ``count`` total test dataloaders."""
+        if self.metrics is None or "test" not in self.metrics:
+            return
+        while len(self.additional_test_metrics) < count - 1:
+            metrics = self.metrics["test"].clone()
+            metrics.reset()
+            self.additional_test_metrics.append(metrics)
 
     def predict_step(self, batch: Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor]], batch_idx: int, dataloader_idx: int = 0) -> torch.Tensor:
         """
@@ -278,6 +320,7 @@ class SupervisedRoutine(L.LightningModule):
         batch: Tuple[torch.Tensor, torch.Tensor], 
         partition: Literal['train', 'val', 'test'],
         test_suffix: str = "",
+        test_dataloader_idx: int = 0,
     ) -> torch.Tensor:
         """
         Perform a training, validation, or test step.
@@ -297,19 +340,23 @@ class SupervisedRoutine(L.LightningModule):
             )
 
         if self.metrics and partition in self.metrics:
-            self._update_metrics(self.metrics[partition], preds, targets)
-            if isinstance(self.metrics[partition], Metric):
+            partition_metrics = self.metrics[partition]
+            if partition == "test":
+                partition_metrics = self._get_test_metrics(test_dataloader_idx)
+
+            self._update_metrics(partition_metrics, preds, targets)
+            if isinstance(partition_metrics, Metric):
                 self.log(
-                    f"{self.metrics[partition]._get_name()}{test_suffix}",
-                    self.metrics[partition],    # type: ignore
+                    f"{partition_metrics._get_name()}{test_suffix}",
+                    partition_metrics,
                     on_step=False, 
                     on_epoch=True,
                     batch_size=batch_size,
                     add_dataloader_idx=False
                 )
-            elif isinstance(self.metrics[partition], MetricCollection):
+            elif isinstance(partition_metrics, MetricCollection):
                 self.log_dict(
-                    {f"{k}{test_suffix}": v for k, v in self.metrics[partition].items()},
+                    {f"{k}{test_suffix}": v for k, v in partition_metrics.items()},
                     on_step=False, 
                     on_epoch=True,
                     batch_size=batch_size,

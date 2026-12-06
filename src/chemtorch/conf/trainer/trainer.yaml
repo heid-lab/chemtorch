@@ -19,6 +19,8 @@ callbacks:
     min_delta: 0.01
     patience: 30
     mode: min
+  # Opt-in: log per-epoch and total wall-clock training time
+  # - _target_: chemtorch.utils.TrainingTimeCallback
 
 # If enable_checkpointing is true, this callback will be added to the callbacks list at runtime
 checkpoint_callback:

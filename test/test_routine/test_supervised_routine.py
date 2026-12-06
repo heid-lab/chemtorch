@@ -9,9 +9,11 @@ from unittest.mock import Mock
 import pytest
 import torch
 import torch.nn as nn
+import lightning as L
 import tempfile
 import os
 from functools import partial
+from torch.utils.data import DataLoader, TensorDataset
 
 from torchmetrics import MeanAbsoluteError, MeanSquaredError, MetricCollection
 
@@ -517,6 +519,68 @@ class TestEdgeCasesAndHardBugs:
         assert id(routine.train_metrics) != id(routine.val_metrics)
         assert id(routine.train_metrics) != id(routine.test_metrics)
         assert id(routine.val_metrics) != id(routine.test_metrics)
+
+    def test_metrics_state_isolation_between_test_dataloaders(self, loss_function):
+        """Test that each test dataloader accumulates metrics independently."""
+        routine = SupervisedRoutine(
+            model=nn.Identity(),
+            loss=loss_function,
+            optimizer=lambda params: torch.optim.Adam(params, lr=1e-3),
+            metrics=MeanAbsoluteError(),
+            test_dataloader_idx_to_suffix={1: "all_test"},
+        )
+        routine.log = Mock()
+
+        routine.test_step(
+            (torch.tensor([[1.0], [2.0]]), torch.tensor([[1.0], [2.0]])),
+            batch_idx=0,
+            dataloader_idx=0,
+        )
+        routine.test_step(
+            (torch.tensor([[4.0], [8.0]]), torch.tensor([[1.0], [2.0]])),
+            batch_idx=0,
+            dataloader_idx=1,
+        )
+
+        assert routine.test_metrics.compute() == pytest.approx(0.0)
+        assert routine.additional_test_metrics[0].compute() == pytest.approx(4.5)
+        assert id(routine.test_metrics) != id(routine.additional_test_metrics[0])
+
+    def test_lightning_logs_independent_metrics_for_test_dataloaders(self, loss_function):
+        """Test independent multi-loader metrics through Lightning's test loop."""
+        model = nn.Linear(1, 1, bias=False)
+        with torch.no_grad():
+            model.weight.fill_(1.0)
+        routine = SupervisedRoutine(
+            model=model,
+            loss=loss_function,
+            optimizer=lambda params: torch.optim.Adam(params, lr=1e-3),
+            metrics=MeanAbsoluteError(),
+            test_dataloader_idx_to_suffix={1: "all_test"},
+        )
+        corresponding = DataLoader(
+            TensorDataset(
+                torch.tensor([[1.0], [2.0]]),
+                torch.tensor([[1.0], [2.0]]),
+            ),
+            batch_size=2,
+        )
+        all_test = DataLoader(
+            TensorDataset(
+                torch.tensor([[4.0], [8.0]]),
+                torch.tensor([[1.0], [2.0]]),
+            ),
+            batch_size=2,
+        )
+
+        results = L.Trainer(
+            logger=False,
+            enable_checkpointing=False,
+            enable_model_summary=False,
+        ).test(routine, dataloaders=[corresponding, all_test])
+
+        assert results[0]["MeanAbsoluteError"] == pytest.approx(0.0)
+        assert results[1]["MeanAbsoluteError/all_test"] == pytest.approx(4.5)
     
     def test_metric_prefix_collision_bug(self, simple_model, loss_function):
         """Test potential bug with metric prefix handling."""

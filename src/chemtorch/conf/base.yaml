@@ -11,6 +11,7 @@ log: false
 project_name: chemtorch
 group_name: null
 run_name: null
+wandb_tags: null   # single tag or list, e.g. wandb_tags=benchmark or 'wandb_tags=[benchmark,cgr]'
 
 # INITIALIZATION
 seed: 0

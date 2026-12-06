@@ -1,5 +1,5 @@
 from typing import Dict
-from git import List, Union
+from typing import List, Union
 import torch
 import torch.nn as nn
 from torch_geometric.nn import PNAConv as pyg_PNAConv

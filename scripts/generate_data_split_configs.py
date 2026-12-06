@@ -15,8 +15,8 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 # Update these constants if your configs live elsewhere.
 # Source configs are expected to be named <model>.yaml. To support other schemes,
-SOURCE_MODEL_CONFIG_DIR = REPO_ROOT / "conf" / "saved_configs" / "chemtorch_benchmark" / "optimal_model_configs"
-OOD_CONFIG_OUTPUT_DIR = REPO_ROOT / "conf" / "saved_configs" / "chemtorch_benchmark" / "ood_benchmark"
+SOURCE_MODEL_CONFIG_DIR = REPO_ROOT / "saved_configs" / "chemtorch_benchmark" / "optimal_model_configs"
+OOD_CONFIG_OUTPUT_DIR = REPO_ROOT / "saved_configs" / "chemtorch_benchmark" / "ood_benchmark"
 PREDICTION_BASE = "predictions/chemtorch_paper/ood_benchmark"
 CHECKPOINT_BASE = "${trainer.default_root_dir}/chemtorch_paper/ood_benchmark"
 GROUP_NAME = "chemtorch_data_split_benchmark"

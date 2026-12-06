@@ -40,27 +40,27 @@ YAML is human-readable and uses indentation (like Python) to show structure.
 The Configuration Folder
 =========================
 
-All configuration files live in the ``conf/`` folder at the root of the ChemTorch repository:
+The built-in configuration files live in the ``src/chemtorch/conf/`` folder of the ChemTorch repository and are shipped with the ``chemtorch`` package:
 
 .. code-block:: text
 
-    conf/
+    src/chemtorch/conf/
     ├── base.yaml
     ├── experiment/
     ├── data_module/
     ├── model/
     ├── routine/
     ├── trainer/
-    ├── props/
-    └── saved_configs/
+    └── props/
 
 Here's what each part does:
 
 * ``base.yaml``: Top-level defaults loaded automatically
 * ``data_module/``, ``model/``, ``routine/``, ``trainer/``: Component configs matching the pipeline from :ref:`overview`
 * ``experiment/``: Your experiment configurations (see :ref:`experiments`)
-* ``saved_configs/``: Saved configs for reproducibility (see :ref:`reproducing-experiments`)
 * ``props/``: Runtime-computed properties (see :ref:`props`)
+
+Saved configs for reproducing experiments live separately in the top-level ``saved_configs/`` folder of the repository (see :ref:`reproducing-experiments`). They are not part of the ``chemtorch`` package.
 
 Each component folder (``data_module/``, ``model/``, etc.) contains interchangeable configs for that pipeline stage.
 For example, ``model/`` has configs for DMPNN, GCN, GAT, and other architectures---all implementing the same interface but with different internal structure.
@@ -78,7 +78,7 @@ The Config Tree
 The component folders (``model/``, ``routine/``, etc.) form a **config tree**.
 Each folder is a **config group** - a category of interchangeable components.
 
-For example, ``conf/model/`` contains different model architectures:
+For example, ``src/chemtorch/conf/model/`` contains different model architectures:
 
 .. code-block:: text
 
@@ -185,8 +185,8 @@ For more CLI patterns, see :ref:`cli-usage`.
 2. Via Editing Component Configs (Not Recommended)
 ---------------------------------------------------
 
-You *can* directly edit files in ``conf/model/``, ``conf/routine/``, etc.
-For example, you could open ``conf/model/dmpnn.yaml`` and change ``hidden_channels: 128`` to ``hidden_channels: 256``.
+You *can* directly edit files in ``src/chemtorch/conf/model/``, ``src/chemtorch/conf/routine/``, etc.
+For example, you could open ``src/chemtorch/conf/model/dmpnn.yaml`` and change ``hidden_channels: 128`` to ``hidden_channels: 256``.
 
 However, this is **not recommended** because:
 
@@ -200,7 +200,7 @@ Only edit component configs if you want to permanently change default behavior a
 3. Via Experiment Configs (Recommended)
 ----------------------------------------
 
-Instead of editing component configs, create a new experiment config in ``conf/experiment/``:
+Instead of editing component configs, create a new experiment config in ``src/chemtorch/conf/experiment/``:
 
 .. code-block:: yaml
 
@@ -227,6 +227,35 @@ Then run: ``chemtorch +experiment=my_experiment``
 This approach keeps your experiments organized and component configs reusable.
 Learn more in :ref:`experiments`.
 
+Installed ChemTorch from PyPI?
+------------------------------
+
+If you installed ChemTorch with ``pip install chemtorch``, the built-in configs are part of the installed package and you should not edit them.
+Instead, keep your own configs in a folder of your project and add it to Hydra's search path with ``--config-dir`` (short: ``-cd``).
+Your configs are merged with the built-in ones, so they can build on any built-in component or experiment config:
+
+.. code-block:: text
+
+    my_project/
+    └── my_conf/
+        └── experiment/
+            └── my_experiment.yaml
+
+.. code-block:: yaml
+
+    # my_conf/experiment/my_experiment.yaml
+    # @package _global_
+    defaults:
+      - graph          # start from the built-in graph experiment
+      - _self_
+
+    model:
+      hidden_channels: 256
+
+.. code-block:: chemtorch
+
+    chemtorch -cd=my_conf +experiment=my_experiment
+
 
 How Values Get Resolved
 ========================
@@ -234,8 +263,8 @@ How Values Get Resolved
 When you run ChemTorch, configuration values are determined by priority (highest to lowest):
 
 1. **Command-line overrides**: ``trainer.max_epochs=200``
-2. **Experiment config**: Values in ``conf/experiment/your_experiment.yaml``
-3. **Component defaults**: Values in component configs (e.g., ``conf/model/dmpnn.yaml``)
-4. **Base config**: Values in ``conf/base.yaml``
+2. **Experiment config**: Values in ``src/chemtorch/conf/experiment/your_experiment.yaml``
+3. **Component defaults**: Values in component configs (e.g., ``src/chemtorch/conf/model/dmpnn.yaml``)
+4. **Base config**: Values in ``src/chemtorch/conf/base.yaml``
 
 This means command-line overrides always win, followed by your experiment config, and so on.

@@ -21,22 +21,22 @@ This tutorial assumes that you have already :ref:`setup logging with W&B <loggin
         :caption: ``wandb_to_hydra.py`` usage
 
 
-#.  If we save the config to ``conf/saved_configs/my_experiment/my_run.yaml``, we can run the following command to reproduce the experiment:
+#.  If we save the config to ``saved_configs/my_experiment/my_run.yaml``, we can run the following command to reproduce the experiment:
 
     .. code-block:: chemtorch
 
-        chemtorch -cd=conf/saved_configs/my_experiment -cn=my_run
+        chemtorch -cd=saved_configs/my_experiment -cn=my_run
 
     This will run the exact same experiment as before, using the same config parameters.
 
 Reproducing The ChemTorch Benchmarks
 ====================================
 The `ChemTorch white paper <https://chemrxiv.org/engage/chemrxiv/article-details/690357d9a482cba122e366b6>`__ includes a set of benchmark experiments that can be easily reproduced using the steps outlined above.
-The configs for these experiments are available in the ``conf/saved_configs/chemtorch_benchmarks/`` folder:
+The configs for these experiments are available in the ``saved_configs/chemtorch_benchmarks/`` folder:
 
 .. code-block:: text
 
-    conf/saved_configs/chemtorch_benchmarks/
+    saved_configs/chemtorch_benchmarks/
     ├── optimal_model_configs
     │   ├── atom_han.yaml
     │   ├── cgr_dmpnn.yaml
@@ -57,6 +57,6 @@ For example, run the following command to reproduce the CGR/D-MPNN experiment wi
 
 .. code-block:: chemtorch
 
-    chemtorch -m -cd=conf/saved_configs/chemtorch_benchmarks/optimal_model_configs -cn=cgr_dmpnn +experiment=chemtorch_benchmarks seed=0,1,2,3,4,5,6,7,8,9
+    chemtorch -m -cd=saved_configs/chemtorch_benchmarks/optimal_model_configs -cn=cgr_dmpnn +experiment=chemtorch_benchmarks seed=0,1,2,3,4,5,6,7,8,9
 
 The multirun (``-m``) flag will run the experiment with all the specified seeds in sequence (see :ref:`cli-usage`).

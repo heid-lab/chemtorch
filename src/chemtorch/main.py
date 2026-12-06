@@ -1,7 +1,6 @@
 import logging
 import os
 import logging
-from pathlib import Path
 from typing import Any, Dict, List, cast, Callable, Optional
 
 import hydra
@@ -18,12 +17,10 @@ from chemtorch.utils.hydra import safe_instantiate
 from chemtorch.utils.misc import handle_prediction_saving
 from chemtorch.utils.types import DatasetKey, PropertySource, RoutineFactoryProtocol
 
-ROOT_DIR = Path(__file__).parent.parent.parent
-CONF_DIR = ROOT_DIR / "conf"
 
 OmegaConf.register_new_resolver("eval", eval)
 
-@hydra.main(version_base=None, config_path=str(CONF_DIR), config_name="base")
+@hydra.main(version_base=None, config_path="conf", config_name="base")
 def main(cfg: DictConfig):
     cli_chemtorch_logo()
 
@@ -84,11 +81,13 @@ def main(cfg: DictConfig):
     ##### INITIALIZE W&B (BASIC) ##########################################################
     # Initialize wandb first with basic project info, without the full config yet
     if cfg.log:
+        tags = cfg.get("wandb_tags", None)
         wandb.init(
             project=cfg.project_name,
             group=cfg.group_name,
             name=cfg.run_name,
-            # Don't pass config yet - we'll update it after computing dataset properties
+            tags=[tags] if isinstance(tags, str) else tags,
+            # config will be passed after computing dataset properties
         )
 
     ##### RUNTIME DATASET PROPERTIES #########################################
@@ -115,13 +114,6 @@ def main(cfg: DictConfig):
     logging.debug(OmegaConf.to_yaml(cfg))
 
     ###### TRAINER ##########################################################
-    # TODO: Add profiler
-    # TODO: Consider fast_dev_run, overfit_batches, num_sanity_val_steps for testing and debugging
-    # TODO: Consider benchmark mode for benchmarking
-    # TODO: Consider deterministic mode for reproducibility
-    # TODO: Consider `SlurmCluster` class for building slurm scripts
-    # TODO: Consider `DistributedDataParallel` for distributed training NLP on large datasets
-    # TODO: Consider HyperOptArgumentParser for hyperparameter optimization
 
     # MPS is not fully supported yet and can cause issues with certain operations
     # https://lightning.ai/docs/pytorch/stable/accelerators/mps_basic.html
@@ -141,7 +133,6 @@ def main(cfg: DictConfig):
     model: torch.nn.Module = safe_instantiate(cfg.model)
     # print(model)
     # print(cfg.model)
-    # TODO: Use lightning for loading pretrained models and checkpoints
     total_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     # print(f"Total parameters: {total_params:,}")
     if cfg.log:
@@ -193,7 +184,6 @@ def main(cfg: DictConfig):
     # Create closures to encapsulate the prediction generation logic
     def get_preds_func(dataset_key: str) -> List[Any]:
         # dataset_key = cast(DatasetKey, dataset_key)
-        # TODO: make_dataloader should return a single dataloader
         dataloader = data_module.make_dataloader(dataset_key)
         preds = trainer.predict(routine, ckpt_path=ckpt_for_inference, dataloaders=dataloader)
         return preds if preds else []
@@ -212,7 +202,6 @@ def main(cfg: DictConfig):
         save_predictions_for=cfg.get("save_predictions_for", None),
         tasks=cfg.get("tasks", None),
         log_func=wandb.log if cfg.log else None,
-        root_dir=ROOT_DIR,
     )
 
 
